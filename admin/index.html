@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- STRICT SEARCH ENGINE NOINDEX TAGS (BLOCK GOOGLE, BING, ETC.) -->
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="bingbot" content="noindex, nofollow">
+  
+  <title>XeroParts Owner Studio | Private Admin Portal</title>
+  
+  <!-- FontAwesome & Google Fonts -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- Base Store Styling -->
+  <link rel="stylesheet" href="../css/style.css">
+  
+  <style>
+    /* Admin Specific Styling */
+    .admin-body {
+      background-color: var(--bg-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    /* Login Screen Overlay */
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 30%, rgba(229, 9, 20, 0.15), rgba(10, 10, 13, 0.98) 75%);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      backdrop-filter: blur(16px);
+    }
+    
+    .auth-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-xl);
+      padding: 36px 30px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+      text-align: center;
+      position: relative;
+    }
+    
+    .auth-lock-icon {
+      width: 64px;
+      height: 64px;
+      background: var(--primary-glow);
+      color: var(--primary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      margin: 0 auto 18px;
+      border: 1px solid var(--primary);
+    }
+    
+    .auth-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text-heading);
+      margin-bottom: 6px;
+    }
+    .auth-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+    
+    .input-password-wrap {
+      position: relative;
+      margin-bottom: 18px;
+    }
+    .input-password-wrap input {
+      width: 100%;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      color: var(--text-heading);
+      padding: 12px 44px 12px 16px;
+      border-radius: var(--radius-md);
+      font-size: 1rem;
+      transition: var(--transition);
+    }
+    .input-password-wrap input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-glow);
+    }
+    .toggle-pwd-btn {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    
+    .auth-error-msg {
+      display: none;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #f87171;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      margin-bottom: 16px;
+      text-align: left;
+    }
+    
+    /* Admin Nav Header */
+    .admin-navbar {
+      background: var(--header-bg);
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 0;
+      position: sticky;
+      top: 0;
+      z-index: 500;
+    }
+    .admin-nav-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .admin-tabs-nav {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-card);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+    }
+    .admin-nav-tab {
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: var(--transition);
+    }
+    .admin-nav-tab.active {
+      background: var(--primary);
+      color: white;
+    }
+    
+    /* Section Headers */
+    .section-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    
+    /* Product Quick Edit Cards & Image Selector */
+    .img-preview-box {
+      width: 100%;
+      height: 160px;
+      background: #0f172a;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border-color);
+      margin-bottom: 12px;
+      position: relative;
+    }
+    .img-preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    
+    .preset-images-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+    }
+    .preset-img-thumb {
+      width: 60px;
+      height: 60px;
+      border-radius: var(--radius-sm);
+      object-fit: cover;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: var(--transition);
+      flex-shrink: 0;
+    }
+    .preset-img-thumb:hover, .preset-img-thumb.selected {
+      border-color: var(--primary);
+      transform: scale(1.05);
+    }
+    
+    /* Dynamic Pages Cards */
+    .page-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+    }
+    .page-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+    
+    .page-slug-badge {
+      font-family: monospace;
+      color: var(--primary);
+      background: var(--primary-glow);
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      width: fit-content;
+      margin-bottom: 8px;
+    }
+    
+    /* Rich Text preview */
+    .page-body-preview {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body class="admin-body">
+
+  <!-- ================= 1. AUTHENTICATION LOCK SCREEN ================= -->
+  <div id="authScreen" class="auth-overlay">
+    <div class="auth-card">
+      <div class="auth-lock-icon">
+        <i class="fa-solid fa-shield-halved"></i>
+      </div>
+      <h2 class="auth-title">XeroParts Admin Studio</h2>
+      <p class="auth-subtitle">Private password-protected dashboard (Noindex & Encrypted)</p>
+      
+      <div id="authErrorMsg" class="auth-error-msg">
+        <i class="fa-solid fa-circle-exclamation"></i> Invalid password. Please try again.
+      </div>
+      
+      <form id="loginForm">
+        <div class="input-password-wrap">
+          <input 
+            type="password" 
+            id="adminPasswordInput" 
+            placeholder="Enter Admin Password..." 
+            autocomplete="current-password"
+            required
+          >
+          <button type="button" id="togglePwdVisibility" class="toggle-pwd-btn">
+            <i class="fa-solid fa-eye" id="pwdEyeIcon"></i>
+          </button>
+        </div>
+        
+        <button type="submit" class="btn-checkout" style="width: 100%; justify-content: center;">
+          <i class="fa-solid fa-lock-open"></i> Unlock Dashboard
+        </button>
+      </form>
+      
+      <div style="margin-top: 18px; font-size: 0.78rem; color: var(--text-muted);">
+        <i class="fa-solid fa-robot"></i> Search engine crawlers (Google, Bing) are strictly blocked.
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 2. ADMIN PORTAL HEADER & NAVIGATION ================= -->
+  <header class="admin-navbar">
+    <div class="container admin-nav-inner">
+      <div style="display: flex; align-items: center; gap: 14px;">
+        <a href="../index.html" class="brand-logo" title="Back to Customer Storefront">
+          <div class="logo-icon"><i class="fa-solid fa-bolt-lightning"></i></div>
+          <div>XERO<span class="highlight">PARTS</span> <span style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted); margin-left: 4px;">STUDIO</span></div>
+        </a>
+      </div>
+
+      <nav class="admin-tabs-nav">
+        <button class="admin-nav-tab active" data-view="viewProducts">
+          <i class="fa-solid fa-boxes-stacked"></i> Products & Pricing
+        </button>
+        <button class="admin-nav-tab" data-view="viewPages">
+          <i class="fa-solid fa-file-circle-plus"></i> Dynamic Pages
+        </button>
+        <button class="admin-nav-tab" data-view="viewSync">
+          <i class="fa-solid fa-cloud-arrow-up"></i> GitHub Sync & Code
+        </button>
+        <button class="admin-nav-tab" data-view="viewSecurity">
+          <i class="fa-solid fa-key"></i> Security Settings
+        </button>
+      </nav>
+
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <a href="../index.html" target="_blank" class="action-btn" style="padding: 7px 12px; font-size: 0.82rem;">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i> Storefront
+        </a>
+        <button id="logoutBtn" class="action-btn" style="padding: 7px 12px; font-size: 0.82rem; color: #f87171;">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= 3. MAIN ADMIN PORTAL CONTENT ================= -->
+  <main class="container" style="padding: 30px 20px 60px; flex: 1;">
+
+    <!-- ================= VIEW 1: PRODUCTS & PRICING MANAGER ================= -->
+    <div id="viewProducts" class="admin-view-panel">
+      
+      <!-- Top Metrics -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Catalog Products</div>
+          <div class="kpi-value" id="adminTotalProds">0</div>
+          <div class="kpi-subtext"><i class="fa-solid fa-tag"></i> Active Listings</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-label">Total Inventory Units</div>
+          <div class="kpi-value" id="adminTotalUnits">0</div>
+          <div class="kpi-subtext" id="adminLowStockAlert"><i class="fa-solid fa-box"></i> Live Stock Tracker</div>
+        </div>
+        <div class="kpi-card gold">
+          <div class="kpi-label">Average Net Margin</div>
+          <div class="kpi-value" id="adminAvgMargin">0%</div>
+          <div class="kpi-subtext"><i class="fa-solid fa-percent"></i> Profit Optimization</div>
+        </div>
+        <div class="kpi-card blue">
+          <div class="kpi-label">Total Catalog Value</div>
+          <div class="kpi-value" id="adminCatalogValue">₹0</div>
+          <div class="kpi-subtext"><i class="fa-solid fa-wallet"></i> MRP Stock Valuation</div>
+        </div>
+      </div>
+
+      <!-- Section Actions Bar -->
+      <div class="section-bar">
+        <div style="display: flex; gap: 10px; align-items: center; flex: 1; max-width: 480px;">
+          <div class="search-wrapper" style="width: 100%;">
+            <input type="text" id="productSearchFilter" class="search-input" placeholder="Search by name, OEM, or car model...">
+            <button class="search-btn" style="width: 32px; height: 32px;"><i class="fa-solid fa-magnifying-glass"></i></button>
+          </div>
+          <select id="filterCategoryAdmin" class="sort-select" style="padding: 8px 12px;">
+            <option value="all">All Categories</option>
+            <option value="brakes">Braking</option>
+            <option value="engine">Engine</option>
+            <option value="suspension">Suspension</option>
+            <option value="electrical">Electrical</option>
+            <option value="filters">Filters & Oil</option>
+            <option value="body">Body Parts</option>
+            <option value="ac">Cooling & AC</option>
+          </select>
+        </div>
+
+        <div style="display: flex; gap: 10px;">
+          <button id="openAddProductModalBtn" class="action-btn" style="background: var(--primary); color: white;">
+            <i class="fa-solid fa-plus"></i> Add New Product Listing
+          </button>
+        </div>
+      </div>
+
+      <!-- Products Data Table -->
+      <div class="admin-table-container">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Part Image & Name</th>
+              <th>OEM & Fitment</th>
+              <th>Cost Price (₹)</th>
+              <th>Selling Price (₹)</th>
+              <th>MRP (₹)</th>
+              <th>Margin</th>
+              <th>Stock</th>
+              <th style="text-align: right;">Quick Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminProductsTbody">
+            <!-- Dynamically populated products -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ================= VIEW 2: DYNAMIC PAGES BUILDER ================= -->
+    <div id="viewPages" class="admin-view-panel" style="display: none;">
+      
+      <div class="section-bar">
+        <div>
+          <h2 style="font-size: 1.4rem; font-weight: 800; color: var(--text-heading);">
+            <i class="fa-solid fa-file-circle-plus text-orange"></i> Dynamic Pages Builder
+          </h2>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">
+            Create custom landing pages, warranty policies, return guidelines, and garage network pages dynamically without editing raw code.
+          </p>
+        </div>
+        <button id="openCreatePageModalBtn" class="action-btn" style="background: var(--primary); color: white;">
+          <i class="fa-solid fa-plus"></i> Create New Dynamic Page
+        </button>
+      </div>
+
+      <!-- Dynamic Pages Grid -->
+      <div id="dynamicPagesGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px;">
+        <!-- Dynamically rendered pages cards -->
+      </div>
+    </div>
+
+    <!-- ================= VIEW 3: GITHUB SYNC & COMMIT CODE ================= -->
+    <div id="viewSync" class="admin-view-panel" style="display: none;">
+      
+      <div class="section-bar">
+        <div>
+          <h2 style="font-size: 1.4rem; font-weight: 800; color: var(--text-heading);">
+            <i class="fa-solid fa-cloud-arrow-up text-orange"></i> GitHub Pages Live Deployment & Sync
+          </h2>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">
+            Save your updated products and dynamic pages directly to your GitHub repository so all customers see them globally.
+          </p>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+        
+        <!-- Option A: 1-Click Download Updated Code -->
+        <div class="page-card">
+          <div style="font-size: 1.15rem; font-weight: 700; color: var(--text-heading); margin-bottom: 8px;">
+            <i class="fa-solid fa-file-arrow-down text-orange"></i> Option 1: 1-Click Code Download
+          </div>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 18px;">
+            Download the freshly generated <code>data.js</code> containing all your newly added parts, updated prices, and images. Simply replace your local <code>js/data.js</code> and run <code>deploy.ps1</code>!
+          </p>
+          <button id="downloadDataJsBtn" class="action-btn" style="background: var(--primary); color: white; width: fit-content;">
+            <i class="fa-solid fa-download"></i> Download Updated data.js
+          </button>
+          
+          <div style="margin-top: 24px; padding: 14px; background: var(--bg-primary); border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+            <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-heading); display: block; margin-bottom: 6px;">
+              Terminal Command to Push to GitHub:
+            </span>
+            <code style="font-size: 0.82rem; color: #38bdf8;">
+              .\deploy.ps1 "Updated auto parts and pages via Admin Studio"
+            </code>
+          </div>
+        </div>
+
+        <!-- Option B: Direct GitHub API Automated Commit -->
+        <div class="page-card">
+          <div style="font-size: 1.15rem; font-weight: 700; color: var(--text-heading); margin-bottom: 8px;">
+            <i class="fa-brands fa-github text-orange"></i> Option 2: Direct GitHub API Commit
+          </div>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 14px;">
+            If you provide a GitHub Personal Access Token (PAT), you can push changes straight to your GitHub repository with one button click without opening a terminal!
+          </p>
+          
+          <div class="form-group">
+            <label>GitHub Repository (username/repo)</label>
+            <input type="text" id="ghRepoName" class="form-input" placeholder="e.g. your-username/xeroparts">
+          </div>
+          <div class="form-group">
+            <label>GitHub Personal Access Token (Repo scope)</label>
+            <input type="password" id="ghTokenInput" class="form-input" placeholder="ghp_••••••••••••••••••••">
+          </div>
+          <button id="commitDirectToGhBtn" class="btn-checkout" style="width: 100%; justify-content: center;">
+            <i class="fa-solid fa-cloud-arrow-up"></i> Push Live to GitHub Pages Now
+          </button>
+          <div id="ghSyncStatus" style="font-size: 0.82rem; margin-top: 10px; display: none;"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ================= VIEW 4: SECURITY SETTINGS ================= -->
+    <div id="viewSecurity" class="admin-view-panel" style="display: none;">
+      
+      <div class="section-bar">
+        <div>
+          <h2 style="font-size: 1.4rem; font-weight: 800; color: var(--text-heading);">
+            <i class="fa-solid fa-shield-halved text-orange"></i> Security & Authentication Controls
+          </h2>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">
+            Manage your admin master password, session timeout, and search engine blocking status.
+          </p>
+        </div>
+      </div>
+
+      <div class="page-card" style="max-width: 580px;">
+        <h3 style="font-size: 1.1rem; color: var(--text-heading); margin-bottom: 14px;">
+          <i class="fa-solid fa-key text-orange"></i> Change Master Admin Password
+        </h3>
+        
+        <form id="changePasswordForm">
+          <div class="form-group">
+            <label>Current Password</label>
+            <input type="password" id="currPwdInput" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label>New Password (min 6 characters)</label>
+            <input type="password" id="newPwdInput" class="form-input" minlength="6" required>
+          </div>
+          <div class="form-group">
+            <label>Confirm New Password</label>
+            <input type="password" id="confirmNewPwdInput" class="form-input" minlength="6" required>
+          </div>
+          <button type="submit" class="action-btn" style="background: var(--primary); color: white; width: fit-content; margin-top: 8px;">
+            <i class="fa-solid fa-lock"></i> Update Admin Password
+          </button>
+        </form>
+
+        <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--border-color);">
+          <h4 style="font-size: 0.95rem; color: var(--text-heading); margin-bottom: 10px;">
+            <i class="fa-solid fa-shield-check text-orange"></i> Search Engine Privacy Audit
+          </h4>
+          <ul style="font-size: 0.85rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 8px; list-style: none;">
+            <li><i class="fa-solid fa-check text-orange"></i> <code>&lt;meta name="robots" content="noindex, nofollow"&gt;</code> is active</li>
+            <li><i class="fa-solid fa-check text-orange"></i> <code>robots.txt</code> blocks <code>/admin/</code> and <code>/admin.html</code></li>
+            <li><i class="fa-solid fa-check text-orange"></i> Inactive sessions automatically expire after 30 minutes</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- ================= MODAL: ADD / EDIT PRODUCT ================= -->
+  <div id="productModal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 720px;">
+      <div class="modal-header">
+        <div class="modal-title" id="productModalTitle">
+          <i class="fa-solid fa-plus-circle text-orange"></i> Add New Product Listing
+        </div>
+        <button id="closeProductModalBtn" class="close-drawer-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <form id="productForm">
+          <input type="hidden" id="editProductId">
+          
+          <!-- Image Selector & Preview -->
+          <div class="form-group">
+            <label>Product Image Preview & Presets</label>
+            <div class="img-preview-box">
+              <img id="formImgPreview" src="https://images.unsplash.com/photo-1600705722908-bab1e61c0b4d?auto=format&fit=crop&w=600&q=80" alt="Preview">
+            </div>
+            
+            <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 6px;">Pick a fast preset auto parts photo:</div>
+            <div class="preset-images-strip" id="presetImagesStrip">
+              <img class="preset-img-thumb" src="https://images.unsplash.com/photo-1600705722908-bab1e61c0b4d?auto=format&fit=crop&w=600&q=80" title="Brake Pads">
+              <img class="preset-img-thumb" src="https://images.unsplash.com/photo-1486006920555-c77dce18193b?auto=format&fit=crop&w=600&q=80" title="Clutch Kit">
+              <img class="preset-img-thumb" src="https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=600&q=80" title="Spark Plugs">
+              <img class="preset-img-thumb" src="https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&w=600&q=80" title="Shock Absorbers">
+              <img class="preset-img-thumb" src="https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?auto=format&fit=crop&w=600&q=80" title="Synthetic Oil">
+              <img class="preset-img-thumb" src="https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=600&q=80" title="LED Bulbs">
+              <img class="preset-img-thumb" src="https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=600&q=80" title="Cabin AC Filter">
+              <img class="preset-img-thumb" src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=600&q=80" title="Brake Rotors">
+            </div>
+
+            <label style="margin-top: 6px;">Or Paste Custom Image URL</label>
+            <input type="url" id="prodImgUrl" class="form-input" placeholder="https://..." value="https://images.unsplash.com/photo-1600705722908-bab1e61c0b4d?auto=format&fit=crop&w=600&q=80" required>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label>Part Name *</label>
+              <input type="text" id="prodName" class="form-input" placeholder="e.g. Bosch Ceramic Front Brake Pads" required>
+            </div>
+            
+            <div class="form-group">
+              <label>Category *</label>
+              <select id="prodCategory" class="form-input" required>
+                <option value="brakes">Braking System</option>
+                <option value="engine">Engine & Transmission</option>
+                <option value="suspension">Suspension & Steering</option>
+                <option value="electrical">Electrical & Lighting</option>
+                <option value="filters">Filters & Fluids</option>
+                <option value="body">Body Parts & Mirrors</option>
+                <option value="ac">Cooling & AC</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Car Brand *</label>
+              <select id="prodBrand" class="form-input" required>
+                <option value="Maruti Suzuki">Maruti Suzuki</option>
+                <option value="Tata Motors">Tata Motors</option>
+                <option value="Hyundai">Hyundai</option>
+                <option value="Mahindra">Mahindra</option>
+                <option value="Toyota">Toyota</option>
+                <option value="Kia Motors">Kia Motors</option>
+                <option value="Honda">Honda</option>
+                <option value="Volkswagen">Volkswagen</option>
+                <option value="All Brands">All Brands (Universal)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Compatible Models (Comma separated) *</label>
+              <input type="text" id="prodModels" class="form-input" placeholder="e.g. Swift, Baleno, Dzire" required>
+            </div>
+
+            <div class="form-group">
+              <label>OEM Part Number</label>
+              <input type="text" id="prodOem" class="form-input" placeholder="e.g. 55810M68P00">
+            </div>
+
+            <div class="form-group">
+              <label>Cost Price (Your Buy Price ₹) *</label>
+              <input type="number" id="prodCost" class="form-input" placeholder="920" required>
+            </div>
+
+            <div class="form-group">
+              <label>Selling Price (Customer Price ₹) *</label>
+              <input type="number" id="prodPrice" class="form-input" placeholder="1399" required>
+            </div>
+
+            <div class="form-group">
+              <label>MRP (Strike-through ₹) *</label>
+              <input type="number" id="prodMrp" class="form-input" placeholder="1999" required>
+            </div>
+
+            <div class="form-group">
+              <label>Stock Quantity (Units) *</label>
+              <input type="number" id="prodStock" class="form-input" placeholder="25" required>
+            </div>
+
+            <div class="form-group">
+              <label>Warranty / Guarantee</label>
+              <input type="text" id="prodWarranty" class="form-input" placeholder="e.g. 1 Year / 20,000 KM">
+            </div>
+
+            <div class="form-group">
+              <label>Badge / Tag</label>
+              <input type="text" id="prodBadge" class="form-input" placeholder="e.g. Best Seller, OEM Genuine">
+            </div>
+
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label>Technical Description</label>
+              <textarea id="prodDesc" class="form-input" rows="2" placeholder="Specifications, materials, durability..."></textarea>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-checkout" style="width: 100%; justify-content: center; margin-top: 14px;">
+            <i class="fa-solid fa-check"></i> Save Product Listing
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: CREATE / EDIT DYNAMIC PAGE ================= -->
+  <div id="pageModal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 760px;">
+      <div class="modal-header">
+        <div class="modal-title" id="pageModalTitle">
+          <i class="fa-solid fa-file-circle-plus text-orange"></i> Create New Dynamic Page
+        </div>
+        <button id="closePageModalBtn" class="close-drawer-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <form id="pageForm">
+          <input type="hidden" id="editPageId">
+          
+          <div class="form-grid">
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label>Page Title *</label>
+              <input type="text" id="pageTitleInput" class="form-input" placeholder="e.g. Warranty & Replacement Policy" required>
+            </div>
+
+            <div class="form-group">
+              <label>URL Slug (Path) *</label>
+              <input type="text" id="pageSlugInput" class="form-input" placeholder="e.g. warranty-policy" required>
+              <small style="color: var(--text-muted); font-size: 0.72rem;">Live URL: page.html?slug=<strong>warranty-policy</strong></small>
+            </div>
+
+            <div class="form-group">
+              <label>Hero Tagline</label>
+              <input type="text" id="pageTaglineInput" class="form-input" placeholder="e.g. 100% Peace of Mind on Every Spare Part">
+            </div>
+
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label>SEO Meta Description</label>
+              <input type="text" id="pageMetaDescInput" class="form-input" placeholder="Brief summary of this page for customers...">
+            </div>
+
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                <label>Page Body Content (HTML / Text) *</label>
+                <div style="font-size: 0.75rem; color: var(--primary);">Supports &lt;h2&gt;, &lt;p&gt;, &lt;ul&gt;, &lt;li&gt;, &lt;b&gt;, &lt;div&gt;</div>
+              </div>
+              <textarea id="pageContentInput" class="form-input" rows="8" placeholder="<h2>Official Warranty Guidelines</h2><p>All OEM parts purchased from XeroParts carry full manufacturer warranty...</p>" required></textarea>
+            </div>
+
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                <input type="checkbox" id="pageShowInNavCheckbox" checked style="width: 18px; height: 18px; accent-color: var(--primary);">
+                Show in Customer Storefront Navigation (Top Notice / Footer)
+              </label>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-checkout" style="width: 100%; justify-content: center; margin-top: 14px;">
+            <i class="fa-solid fa-floppy-disk"></i> Publish Dynamic Page
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script type="module" src="admin.js"></script>
+</body>
+</html>

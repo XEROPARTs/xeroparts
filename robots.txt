@@ -1,0 +1,16 @@
+# robots.txt for XeroParts
+# Block search engine crawlers from indexing private administration areas
+
+User-agent: *
+Disallow: /admin/
+Disallow: /admin.html
+Disallow: /admin/index.html
+Disallow: /*?admin=*
+Disallow: /*?debug=*
+
+# Allow public shopping pages
+Allow: /
+Allow: /index.html
+Allow: /page.html
+Allow: /css/
+Allow: /js/

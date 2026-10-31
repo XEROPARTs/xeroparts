@@ -763,18 +763,10 @@ function setupEventListeners() {
   }
 
   toggleAdminViewBtn.addEventListener('click', () => {
-    const isCurrentlyAdmin = adminView.classList.contains('active');
-    toggleAdminView(!isCurrentlyAdmin);
+    // Open the private password-protected studio in a new tab
+    window.open('admin/index.html', '_blank');
   });
 
-  topAdminLink.addEventListener('click', (e) => {
-    e.preventDefault();
-    toggleAdminView(true);
-  });
-  footerAdminLink.addEventListener('click', (e) => {
-    e.preventDefault();
-    toggleAdminView(true);
-  });
   homeLogo.addEventListener('click', (e) => {
     e.preventDefault();
     toggleAdminView(false);

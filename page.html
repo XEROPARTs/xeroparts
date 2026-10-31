@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title id="docTitle">XeroParts - Auto Parts & Information</title>
+  
+  <meta id="docMetaDesc" name="description" content="XeroParts official vehicle spare parts policy and information guide.">
+  
+  <!-- FontAwesome & Google Fonts -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+  
+  <style>
+    .page-hero {
+      background: radial-gradient(circle at 50% 20%, var(--hero-glow) 0%, var(--bg-primary) 70%);
+      padding: 44px 0 36px;
+      border-bottom: 1px solid var(--border-color);
+      text-align: center;
+    }
+    .page-breadcrumbs {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+    .page-breadcrumbs a:hover { color: var(--primary); }
+    
+    .dynamic-content-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-xl);
+      padding: 40px;
+      margin: 40px auto;
+      max-width: 900px;
+      box-shadow: var(--shadow-md);
+      color: var(--text-main);
+      line-height: 1.8;
+    }
+    
+    .dynamic-content-card h2 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--text-heading);
+      margin: 28px 0 12px;
+    }
+    .dynamic-content-card h2:first-child { margin-top: 0; }
+    
+    .dynamic-content-card h3 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-heading);
+      margin: 24px 0 10px;
+    }
+    
+    .dynamic-content-card p {
+      margin-bottom: 16px;
+      font-size: 0.98rem;
+    }
+    
+    .dynamic-content-card ul, .dynamic-content-card ol {
+      margin: 16px 0 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    
+    .dynamic-content-card li {
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NOTICE BAR -->
+  <div class="top-notice-bar">
+    <div class="container top-notice-content">
+      <div>
+        <i class="fa-solid fa-shield-halved text-orange"></i> 100% Genuine OEM & OES Auto Spares | Pan-India Express Delivery
+      </div>
+      <div class="top-notice-links">
+        <a href="index.html"><i class="fa-solid fa-arrow-left"></i> Back to Storefront</a>
+        <a href="tel:+919876543210"><i class="fa-solid fa-phone"></i> +91 98765 43210</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="main-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-logo">
+        <div class="logo-icon"><i class="fa-solid fa-bolt-lightning"></i></div>
+        <div>XERO<span class="highlight">PARTS</span></div>
+      </a>
+
+      <div class="header-actions">
+        <a href="index.html" class="action-btn">
+          <i class="fa-solid fa-store"></i> Shop Auto Parts
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- DYNAMIC PAGE HERO -->
+  <section class="page-hero">
+    <div class="container">
+      <div class="page-breadcrumbs">
+        <a href="index.html">Home</a>
+        <i class="fa-solid fa-chevron-right" style="font-size: 0.65rem;"></i>
+        <span>Pages</span>
+        <i class="fa-solid fa-chevron-right" style="font-size: 0.65rem;"></i>
+        <span id="breadcrumbCurrentPage" style="color: var(--primary);">Page</span>
+      </div>
+      <h1 id="pageHeading" class="hero-title" style="margin-bottom: 8px;">Loading Page...</h1>
+      <p id="pageTagline" class="hero-subtitle" style="margin-bottom: 0;">Please wait while content is retrieved.</p>
+    </div>
+  </section>
+
+  <!-- MAIN DYNAMIC CONTENT -->
+  <main class="container">
+    <article id="pageArticleContent" class="dynamic-content-card">
+      <!-- Injected from localStorage or catalog -->
+    </article>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="main-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <div>© 2026 XeroParts Technologies India. All Rights Reserved.</div>
+        <div><a href="index.html" style="color: var(--primary);">Return to Auto Parts Store</a></div>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    // Apply saved theme
+    const savedTheme = localStorage.getItem('xeroparts_theme_v1') || 'crimson';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+
+    // Dynamic Pages registry fallback
+    const DEFAULT_PAGES = [
+      {
+        slug: 'warranty-policy',
+        title: 'Warranty & Guaranteed Fitment Policy',
+        tagline: '100% Peace of mind on every OEM & OES spare part purchased',
+        metaDesc: 'Official warranty and return guidelines for all XeroParts automotive spares across India.',
+        content: `
+          <h2>100% Genuine Auto Parts & Manufacturer Warranty</h2>
+          <p>At XeroParts, every spare part is sourced directly from certified OEM (Original Equipment Manufacturer) and Tier-1 OES facilities. All items undergo rigorous laboratory checks for thermal stability and mechanical tolerances before dispatch.</p>
+          
+          <div style="background: rgba(16, 185, 129, 0.1); border-left: 4px solid #10b981; padding: 16px; margin: 20px 0; border-radius: 6px;">
+            <h4 style="color: #10b981; margin-bottom: 6px;">10-Day Hassle-Free Replacement Guarantee</h4>
+            <p style="margin: 0;">If the received part does not match your vehicle chassis or has any transit defect, simply initiate a WhatsApp return request within 10 days for instant doorstep pickup.</p>
+          </div>
+
+          <h3>Warranty Coverage Breakdown</h3>
+          <ul>
+            <li><strong>Braking Systems (Brake Pads & Rotors):</strong> 1 Year or 20,000 Kilometers</li>
+            <li><strong>Clutch Assembly & Flywheels:</strong> 2 Years Full Replacement Warranty</li>
+            <li><strong>Suspension & Shock Absorbers:</strong> 2 Years / 40,000 Kilometers on Indian terrain</li>
+            <li><strong>Automotive Batteries:</strong> Up to 60 Months Nationwide Pro-Rata Warranty</li>
+          </ul>
+        `
+      },
+      {
+        slug: 'garage-network',
+        title: 'Pan-India Garage & Fitment Network',
+        tagline: 'Get your parts professionally installed at 1,500+ verified partner workshops',
+        metaDesc: 'Discover authorized workshop mechanics and garages near you for XeroParts installation.',
+        content: `
+          <h2>Certified Mechanic Network Near You</h2>
+          <p>Don't want to install parts yourself? XeroParts has partnered with over 1,500 Multi-Brand Certified Workshops across Mumbai, Delhi NCR, Bangalore, Pune, Hyderabad, Chennai, Kolkata, and tier-2 hubs.</p>
+          
+          <div style="background: rgba(229, 9, 20, 0.1); border-left: 4px solid var(--primary); padding: 16px; margin: 20px 0; border-radius: 6px;">
+            <h4 style="color: var(--primary); margin-bottom: 6px;">Standardized Labor Charges</h4>
+            <p style="margin: 0;">No surprise bills or inflated labor quotes. All partner garages follow XeroParts standardized rate cards for brake pad fitment, clutch overhaul, and suspension servicing.</p>
+          </div>
+
+          <h3>How to Book Installation:</h3>
+          <ol>
+            <li>Order your required spare part on XeroParts.</li>
+            <li>Check the "Installation Required" box or inform our support team on WhatsApp.</li>
+            <li>Choose your nearest certified garage and slot time.</li>
+          </ol>
+        `
+      }
+    ];
+
+    // Read slug from query params
+    const params = new URLSearchParams(window.location.search);
+    const slug = (params.get('slug') || 'warranty-policy').toLowerCase();
+
+    // Check localStorage first, then fallback
+    let pages = [];
+    try {
+      const saved = localStorage.getItem('xeroparts_dynamic_pages_v1');
+      pages = saved ? JSON.parse(saved) : DEFAULT_PAGES;
+    } catch (e) {
+      pages = DEFAULT_PAGES;
+    }
+
+    const page = pages.find(p => p.slug === slug);
+
+    if (page) {
+      document.getElementById('docTitle').textContent = `${page.title} | XeroParts India`;
+      document.getElementById('docMetaDesc').setAttribute('content', page.metaDesc || page.title);
+      document.getElementById('breadcrumbCurrentPage').textContent = page.title;
+      document.getElementById('pageHeading').textContent = page.title;
+      document.getElementById('pageTagline').textContent = page.tagline || '';
+      document.getElementById('pageArticleContent').innerHTML = page.content;
+    } else {
+      document.getElementById('pageHeading').textContent = '404 - Page Not Found';
+      document.getElementById('pageTagline').textContent = `The page "${slug}" does not exist or may have been unpublished.`;
+      document.getElementById('pageArticleContent').innerHTML = `
+        <div style="text-align: center; padding: 40px 10px;">
+          <i class="fa-solid fa-triangle-exclamation" style="font-size: 3rem; color: #ef4444; margin-bottom: 16px;"></i>
+          <h3>Looking for something else?</h3>
+          <p>Please check the URL or return to our catalog to explore genuine parts for your car.</p>
+          <a href="index.html" class="action-btn" style="display: inline-flex; margin-top: 14px; background: var(--primary); color: white;">
+            Go to XeroParts Homepage
+          </a>
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>
