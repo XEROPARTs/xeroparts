@@ -58,6 +58,61 @@
 
       <!-- Action Buttons -->
       <div class="header-actions">
+        <!-- Live Theme Switcher Dropdown -->
+        <div class="theme-switcher-wrapper">
+          <button id="themeToggleBtn" class="action-btn theme-btn" type="button" title="Change Website Theme">
+            <i class="fa-solid fa-palette"></i>
+            <span id="currentThemeLabel">Theme</span>
+            <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem; opacity: 0.7;"></i>
+          </button>
+          <div id="themeDropdownMenu" class="theme-dropdown-menu">
+            <div class="theme-dropdown-header">
+              <span>Choose Theme</span>
+              <span style="font-size: 0.68rem; text-transform: none; opacity: 0.7;">Instant Live Preview</span>
+            </div>
+            <div class="theme-option active" data-theme="crimson">
+              <div class="theme-swatch" style="background: linear-gradient(135deg, #e50914, #0a0a0d); border: 2px solid #e50914;"></div>
+              <div class="theme-info">
+                <div class="theme-name">F1 Racing Crimson</div>
+                <div class="theme-desc">Ferrari / Brembo Carbon Dark</div>
+              </div>
+              <i class="fa-solid fa-check theme-check"></i>
+            </div>
+            <div class="theme-option" data-theme="orange">
+              <div class="theme-swatch" style="background: linear-gradient(135deg, #ff5722, #0b0f19); border: 2px solid #ff5722;"></div>
+              <div class="theme-info">
+                <div class="theme-name">Neon Racing Orange</div>
+                <div class="theme-desc">Titanium Obsidian Classic</div>
+              </div>
+              <i class="fa-solid fa-check theme-check"></i>
+            </div>
+            <div class="theme-option" data-theme="emerald">
+              <div class="theme-swatch" style="background: linear-gradient(135deg, #00d2be, #071017); border: 2px solid #00d2be;"></div>
+              <div class="theme-info">
+                <div class="theme-name">Petronas F1 Cyan</div>
+                <div class="theme-desc">Mercedes-AMG High-Tech Motorsport</div>
+              </div>
+              <i class="fa-solid fa-check theme-check"></i>
+            </div>
+            <div class="theme-option" data-theme="gold">
+              <div class="theme-swatch" style="background: linear-gradient(135deg, #eab308, #0a0b0e); border: 2px solid #eab308;"></div>
+              <div class="theme-info">
+                <div class="theme-name">Luxury Royal Gold</div>
+                <div class="theme-desc">German Salon / Porsche Dark</div>
+              </div>
+              <i class="fa-solid fa-check theme-check"></i>
+            </div>
+            <div class="theme-option" data-theme="light-blue">
+              <div class="theme-swatch" style="background: linear-gradient(135deg, #2874f0, #ffffff); border: 2px solid #2874f0;"></div>
+              <div class="theme-info">
+                <div class="theme-name">Flipkart Royal Blue</div>
+                <div class="theme-desc">Modern Light Marketplace</div>
+              </div>
+              <i class="fa-solid fa-check theme-check"></i>
+            </div>
+          </div>
+        </div>
+
         <!-- Switch View: Store vs Owner Studio -->
         <button id="toggleAdminViewBtn" class="action-btn admin-toggle">
           <i class="fa-solid fa-gauge-high"></i>

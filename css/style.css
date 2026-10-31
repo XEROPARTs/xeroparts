@@ -1,9 +1,60 @@
 /* ==========================================================================
    XEROPARTS - Modern Automotive E-Commerce & Management Platform
-   Theme: Titanium Obsidian Dark (#0b0f19) + Neon Racing Orange (#ff5722)
+   Multi-Theme System:
+   1. F1 Racing Crimson & Carbon (Default)
+   2. Neon Racing Orange (Titanium Obsidian)
+   3. Petronas F1 Cyan / Emerald (Electric Motorsport)
+   4. Luxury Obsidian & Royal Gold (German Luxury)
+   5. Clean Flipkart Royal Blue & Crisp White (Light Mode)
    ========================================================================== */
 
 :root {
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  
+  --shadow-sm: 0 2px 4px rgba(0,0,0,0.25);
+  --shadow-md: 0 6px 16px rgba(0,0,0,0.35);
+  --shadow-lg: 0 12px 28px rgba(0,0,0,0.45);
+  --transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+  --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* ================= 1. THEME: F1 RACING CRIMSON (DEFAULT) ================= */
+:root, [data-theme="crimson"] {
+  --theme-id: 'crimson';
+  --bg-primary: #0a0a0d;
+  --bg-secondary: #121217;
+  --bg-card: #181822;
+  --bg-card-hover: #22222f;
+  --border-color: #2b2b3a;
+  --border-light: #3e3e52;
+  
+  --primary: #e50914;
+  --primary-hover: #c40811;
+  --primary-glow: rgba(229, 9, 20, 0.35);
+  --primary-light: #ff4d58;
+  
+  --accent-blue: #38bdf8;
+  --accent-green: #10b981;
+  --accent-gold: #f59e0b;
+  --accent-red: #ef4444;
+  
+  --text-main: #f8fafc;
+  --text-heading: #ffffff;
+  --text-muted: #9ca3af;
+  --text-dark: #0f172a;
+  
+  --header-bg: rgba(10, 10, 13, 0.95);
+  --hero-glow: rgba(229, 9, 20, 0.16);
+  --card-gradient: linear-gradient(135deg, rgba(229, 9, 20, 0.1), transparent 60%);
+  --logo-gradient: linear-gradient(135deg, #e50914, #990000);
+}
+
+/* ================= 2. THEME: NEON RACING ORANGE (TITANIUM OBSIDIAN) ================= */
+[data-theme="orange"] {
+  --theme-id: 'orange';
   --bg-primary: #0b0f19;
   --bg-secondary: #111827;
   --bg-card: #162032;
@@ -13,7 +64,7 @@
   
   --primary: #ff5722;
   --primary-hover: #f4511e;
-  --primary-glow: rgba(255, 87, 34, 0.25);
+  --primary-glow: rgba(255, 87, 34, 0.3);
   --primary-light: #ff8a65;
   
   --accent-blue: #0284c7;
@@ -22,19 +73,107 @@
   --accent-red: #ef4444;
   
   --text-main: #f8fafc;
+  --text-heading: #ffffff;
   --text-muted: #94a3b8;
   --text-dark: #0f172a;
   
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
+  --header-bg: rgba(11, 15, 25, 0.95);
+  --hero-glow: rgba(255, 87, 34, 0.14);
+  --card-gradient: linear-gradient(135deg, rgba(255, 87, 34, 0.1), transparent 60%);
+  --logo-gradient: linear-gradient(135deg, #ff5722, #e64a19);
+}
+
+/* ================= 3. THEME: PETRONAS CYAN / EMERALD (ELECTRIC F1) ================= */
+[data-theme="emerald"] {
+  --theme-id: 'emerald';
+  --bg-primary: #071017;
+  --bg-secondary: #0d1924;
+  --bg-card: #112232;
+  --bg-card-hover: #182e44;
+  --border-color: #1c364e;
+  --border-light: #284c6e;
   
-  --shadow-sm: 0 2px 4px rgba(0,0,0,0.3);
-  --shadow-md: 0 6px 16px rgba(0,0,0,0.4);
-  --shadow-lg: 0 12px 28px rgba(0,0,0,0.5);
-  --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --primary: #00d2be;
+  --primary-hover: #00b3a2;
+  --primary-glow: rgba(0, 210, 190, 0.35);
+  --primary-light: #5df0e2;
+  
+  --accent-blue: #00d2be;
+  --accent-green: #10b981;
+  --accent-gold: #fbbf24;
+  --accent-red: #f43f5e;
+  
+  --text-main: #f1f5f9;
+  --text-heading: #ffffff;
+  --text-muted: #94a3b8;
+  --text-dark: #071017;
+  
+  --header-bg: rgba(7, 16, 23, 0.95);
+  --hero-glow: rgba(0, 210, 190, 0.16);
+  --card-gradient: linear-gradient(135deg, rgba(0, 210, 190, 0.1), transparent 60%);
+  --logo-gradient: linear-gradient(135deg, #00d2be, #008779);
+}
+
+/* ================= 4. THEME: LUXURY OBSIDIAN & ROYAL GOLD ================= */
+[data-theme="gold"] {
+  --theme-id: 'gold';
+  --bg-primary: #0a0b0e;
+  --bg-secondary: #12141a;
+  --bg-card: #181b24;
+  --bg-card-hover: #232734;
+  --border-color: #2d3243;
+  --border-light: #434a62;
+  
+  --primary: #eab308;
+  --primary-hover: #ca8a04;
+  --primary-glow: rgba(234, 179, 8, 0.35);
+  --primary-light: #fde047;
+  
+  --accent-blue: #38bdf8;
+  --accent-green: #10b981;
+  --accent-gold: #eab308;
+  --accent-red: #ef4444;
+  
+  --text-main: #fafaf9;
+  --text-heading: #ffffff;
+  --text-muted: #a8a29e;
+  --text-dark: #0a0b0e;
+  
+  --header-bg: rgba(10, 11, 14, 0.95);
+  --hero-glow: rgba(234, 179, 8, 0.15);
+  --card-gradient: linear-gradient(135deg, rgba(234, 179, 8, 0.1), transparent 60%);
+  --logo-gradient: linear-gradient(135deg, #eab308, #b45309);
+}
+
+/* ================= 5. THEME: CLEAN FLIPKART MODERN ROYAL BLUE (LIGHT) ================= */
+[data-theme="light-blue"] {
+  --theme-id: 'light-blue';
+  --bg-primary: #f1f3f6;
+  --bg-secondary: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f8fafc;
+  --border-color: #e2e8f0;
+  --border-light: #cbd5e1;
+  
+  --primary: #2874f0;
+  --primary-hover: #125cdb;
+  --primary-glow: rgba(40, 116, 240, 0.25);
+  --primary-light: #60a5fa;
+  
+  --accent-blue: #2874f0;
+  --accent-green: #10b981;
+  --accent-gold: #ff9f00;
+  --accent-red: #ef4444;
+  
+  --text-main: #1e293b;
+  --text-heading: #0f172a;
+  --text-muted: #64748b;
+  --text-dark: #0f172a;
+  
+  --header-bg: rgba(255, 255, 255, 0.95);
+  --hero-glow: rgba(40, 116, 240, 0.1);
+  --card-gradient: linear-gradient(135deg, rgba(40, 116, 240, 0.05), transparent 60%);
+  --logo-gradient: linear-gradient(135deg, #2874f0, #134db5);
 }
 
 * {
@@ -50,6 +189,7 @@ body {
   line-height: 1.6;
   min-height: 100vh;
   overflow-x: hidden;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 /* ================= UTILITIES & TYPOGRAPHY ================= */
@@ -63,6 +203,8 @@ input, select, textarea { font-family: inherit; outline: none; }
   padding: 0 20px;
 }
 
+.text-orange { color: var(--primary) !important; }
+
 .badge {
   display: inline-flex;
   align-items: center;
@@ -74,15 +216,15 @@ input, select, textarea { font-family: inherit; outline: none; }
   letter-spacing: 0.5px;
   border-radius: 9999px;
 }
-.badge-orange { background: rgba(255, 87, 34, 0.15); color: #ff7043; border: 1px solid rgba(255, 87, 34, 0.3); }
+.badge-orange { background: var(--primary-glow); color: var(--primary); border: 1px solid var(--primary); }
 .badge-green { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
 .badge-blue { background: rgba(2, 132, 199, 0.15); color: #38bdf8; border: 1px solid rgba(2, 132, 199, 0.3); }
 .badge-red { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
 
 /* ================= HEADER & NAVIGATION ================= */
 .top-notice-bar {
-  background: linear-gradient(90deg, #1e293b, #0f172a);
-  color: #94a3b8;
+  background: var(--bg-secondary);
+  color: var(--text-muted);
   font-size: 0.8rem;
   padding: 6px 0;
   border-bottom: 1px solid var(--border-color);
@@ -102,17 +244,18 @@ input, select, textarea { font-family: inherit; outline: none; }
   position: sticky;
   top: 0;
   z-index: 900;
-  background: rgba(11, 15, 25, 0.95);
-  backdrop-filter: blur(12px);
+  background: var(--header-bg);
+  backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border-color);
+  transition: background 0.3s ease;
 }
 
 .header-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
-  padding: 14px 0;
+  gap: 18px;
+  padding: 13px 0;
 }
 
 .brand-logo {
@@ -122,9 +265,10 @@ input, select, textarea { font-family: inherit; outline: none; }
   font-size: 1.6rem;
   font-weight: 900;
   letter-spacing: -0.5px;
+  color: var(--text-heading);
 }
 .brand-logo .logo-icon {
-  background: linear-gradient(135deg, var(--primary), #e64a19);
+  background: var(--logo-gradient);
   width: 40px;
   height: 40px;
   border-radius: var(--radius-md);
@@ -133,6 +277,7 @@ input, select, textarea { font-family: inherit; outline: none; }
   justify-content: center;
   color: white;
   box-shadow: 0 4px 14px var(--primary-glow);
+  transition: var(--transition);
 }
 .brand-logo span.highlight {
   color: var(--primary);
@@ -141,7 +286,7 @@ input, select, textarea { font-family: inherit; outline: none; }
 /* Search bar (Flipkart style) */
 .header-search {
   flex: 1;
-  max-width: 580px;
+  max-width: 540px;
   position: relative;
 }
 .search-wrapper {
@@ -170,11 +315,11 @@ input, select, textarea { font-family: inherit; outline: none; }
   flex: 1;
   background: transparent;
   border: none;
-  color: white;
+  color: var(--text-heading);
   padding: 8px 14px;
   font-size: 0.95rem;
 }
-.search-input::placeholder { color: #64748b; }
+.search-input::placeholder { color: var(--text-muted); }
 .search-btn {
   background: var(--primary);
   color: white;
@@ -191,7 +336,7 @@ input, select, textarea { font-family: inherit; outline: none; }
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
 }
 
 .action-btn {
@@ -200,10 +345,10 @@ input, select, textarea { font-family: inherit; outline: none; }
   gap: 8px;
   background: var(--bg-card);
   color: var(--text-main);
-  padding: 9px 16px;
+  padding: 9px 15px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-color);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 600;
   transition: var(--transition);
   position: relative;
@@ -213,8 +358,12 @@ input, select, textarea { font-family: inherit; outline: none; }
   border-color: var(--primary);
 }
 .action-btn.admin-toggle {
-  background: linear-gradient(135deg, rgba(255, 87, 34, 0.15), rgba(2, 132, 199, 0.15));
+  background: var(--bg-card);
+  border-color: var(--border-color);
+}
+.action-btn.admin-toggle:hover {
   border-color: var(--primary);
+  color: var(--primary);
 }
 .cart-badge {
   position: absolute;
@@ -230,6 +379,126 @@ input, select, textarea { font-family: inherit; outline: none; }
   align-items: center;
   justify-content: center;
   font-weight: bold;
+}
+
+/* ================= THEME SWITCHER DROPDOWN ================= */
+.theme-switcher-wrapper {
+  position: relative;
+}
+
+.action-btn.theme-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  padding: 8px 13px;
+  border-radius: var(--radius-md);
+  font-size: 0.86rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.action-btn.theme-btn:hover {
+  border-color: var(--primary);
+  background: var(--bg-card-hover);
+}
+.action-btn.theme-btn i.fa-palette {
+  color: var(--primary);
+  font-size: 0.95rem;
+}
+
+.theme-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 290px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 10px;
+  box-shadow: var(--shadow-lg);
+  z-index: 1050;
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  backdrop-filter: blur(14px);
+  animation: fadeInDown 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.theme-dropdown-menu.show {
+  display: flex;
+}
+
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.theme-dropdown-header {
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  letter-spacing: 0.6px;
+  padding: 6px 10px 6px;
+  border-bottom: 1px solid var(--border-color);
+  margin-bottom: 4px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.theme-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: var(--transition);
+  border: 1px solid transparent;
+  background: var(--bg-card);
+}
+.theme-option:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--border-light);
+  transform: translateX(3px);
+}
+.theme-option.active {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+
+.theme-swatch {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+}
+
+.theme-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.theme-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-heading);
+}
+.theme-desc {
+  font-size: 0.73rem;
+  color: var(--text-muted);
+}
+.theme-check {
+  color: var(--primary);
+  font-size: 0.9rem;
+  display: none;
+}
+.theme-option.active .theme-check {
+  display: block;
 }
 
 /* Sub Navigation Categories */
@@ -258,7 +527,7 @@ input, select, textarea { font-family: inherit; outline: none; }
   transition: var(--transition);
 }
 .cat-btn:hover {
-  color: white;
+  color: var(--text-heading);
   background: var(--bg-card);
 }
 .cat-btn.active {
@@ -270,7 +539,7 @@ input, select, textarea { font-family: inherit; outline: none; }
 
 /* ================= HERO & INDIAN VEHICLE PLATE SEARCH ================= */
 .hero-banner {
-  background: radial-gradient(circle at 50% 20%, rgba(255, 87, 34, 0.12) 0%, rgba(11, 15, 25, 0.9) 70%), url('https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1600&q=80') center/cover;
+  background: radial-gradient(circle at 50% 20%, var(--hero-glow) 0%, var(--bg-primary) 70%), url('https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1600&q=80') center/cover;
   padding: 50px 0 40px;
   position: relative;
   border-bottom: 1px solid var(--border-color);
@@ -285,6 +554,7 @@ input, select, textarea { font-family: inherit; outline: none; }
   font-weight: 900;
   line-height: 1.2;
   margin-bottom: 14px;
+  color: var(--text-heading);
 }
 .hero-title span { color: var(--primary); }
 .hero-subtitle {
@@ -295,7 +565,7 @@ input, select, textarea { font-family: inherit; outline: none; }
 
 /* INDIAN VEHICLE NUMBER PLATE LOOKUP WIDGET */
 .number-plate-lookup-card {
-  background: rgba(22, 32, 50, 0.9);
+  background: var(--bg-card);
   backdrop-filter: blur(16px);
   border: 1px solid var(--border-color);
   padding: 24px;
@@ -316,6 +586,7 @@ input, select, textarea { font-family: inherit; outline: none; }
   display: flex;
   align-items: center;
   gap: 8px;
+  color: var(--text-heading);
 }
 .plate-title i { color: var(--accent-gold); }
 
@@ -326,7 +597,7 @@ input, select, textarea { font-family: inherit; outline: none; }
   border: 3px solid #0f172a;
   border-radius: 12px;
   padding: 4px 6px;
-  box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.3);
   position: relative;
   overflow: hidden;
 }
@@ -363,7 +634,7 @@ input, select, textarea { font-family: inherit; outline: none; }
   font-family: 'Courier New', Courier, monospace;
 }
 .plate-search-btn {
-  background: linear-gradient(135deg, var(--primary), #e64a19);
+  background: linear-gradient(135deg, var(--primary), var(--primary-hover));
   color: white;
   font-size: 1rem;
   font-weight: 700;
@@ -393,7 +664,7 @@ input, select, textarea { font-family: inherit; outline: none; }
 .sample-plate-btn {
   background: var(--bg-card-hover);
   border: 1px solid var(--border-color);
-  color: #cbd5e1;
+  color: var(--text-main);
   padding: 3px 10px;
   border-radius: var(--radius-sm);
   font-size: 0.78rem;
@@ -438,11 +709,11 @@ input, select, textarea { font-family: inherit; outline: none; }
 .vehicle-detail-text h3 {
   font-size: 1.15rem;
   font-weight: 700;
-  color: white;
+  color: var(--text-heading);
 }
 .vehicle-detail-text p {
   font-size: 0.85rem;
-  color: #94a3b8;
+  color: var(--text-muted);
 }
 .clear-car-btn {
   background: rgba(239, 68, 68, 0.15);
@@ -473,7 +744,7 @@ input, select, textarea { font-family: inherit; outline: none; }
 .section-heading {
   font-size: 1.4rem;
   font-weight: 800;
-  color: white;
+  color: var(--text-heading);
   display: flex;
   align-items: center;
   gap: 10px;
@@ -498,10 +769,10 @@ input, select, textarea { font-family: inherit; outline: none; }
   background: var(--bg-card-hover);
   border-color: var(--primary);
   transform: translateY(-3px);
-  box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+  box-shadow: 0 6px 18px var(--primary-glow);
 }
 .brand-card .brand-emoji { font-size: 1.8rem; margin-bottom: 6px; }
-.brand-card .brand-name { font-size: 0.9rem; font-weight: 700; color: white; }
+.brand-card .brand-name { font-size: 0.9rem; font-weight: 700; color: var(--text-heading); }
 .brand-card .models-count { font-size: 0.75rem; color: var(--text-muted); }
 
 /* ================= PRODUCTS STOREFRONT GRID ================= */
@@ -534,7 +805,7 @@ input, select, textarea { font-family: inherit; outline: none; }
   font-size: 0.95rem;
   font-weight: 700;
   margin-bottom: 12px;
-  color: white;
+  color: var(--text-heading);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -553,8 +824,8 @@ input, select, textarea { font-family: inherit; outline: none; }
   cursor: pointer;
   transition: var(--transition);
 }
-.filter-label:hover { color: white; }
-.filter-label input[type="checkbox"] {
+.filter-label:hover { color: var(--text-heading); }
+.filter-label input[type="checkbox"], .filter-label input[type="radio"] {
   accent-color: var(--primary);
   width: 16px;
   height: 16px;
@@ -575,11 +846,11 @@ input, select, textarea { font-family: inherit; outline: none; }
   font-size: 0.95rem;
   color: var(--text-muted);
 }
-.parts-count-text strong { color: white; }
+.parts-count-text strong { color: var(--text-heading); }
 .sort-select {
   background: var(--bg-primary);
   border: 1px solid var(--border-color);
-  color: white;
+  color: var(--text-heading);
   padding: 6px 12px;
   border-radius: var(--radius-sm);
   font-size: 0.85rem;
@@ -604,7 +875,7 @@ input, select, textarea { font-family: inherit; outline: none; }
 .product-card:hover {
   transform: translateY(-4px);
   border-color: var(--border-light);
-  box-shadow: 0 12px 28px rgba(0,0,0,0.4);
+  box-shadow: 0 12px 28px rgba(0,0,0,0.3);
 }
 
 .product-image-wrap {
@@ -656,7 +927,7 @@ input, select, textarea { font-family: inherit; outline: none; }
 .product-name {
   font-size: 1rem;
   font-weight: 700;
-  color: white;
+  color: var(--text-heading);
   margin-bottom: 8px;
   line-height: 1.4;
   display: -webkit-box;
@@ -695,11 +966,11 @@ input, select, textarea { font-family: inherit; outline: none; }
 .current-price {
   font-size: 1.35rem;
   font-weight: 800;
-  color: white;
+  color: var(--text-heading);
 }
 .mrp-price {
   font-size: 0.88rem;
-  color: #64748b;
+  color: var(--text-muted);
   text-decoration: line-through;
 }
 .discount-tag {
@@ -791,7 +1062,7 @@ input, select, textarea { font-family: inherit; outline: none; }
   justify-content: space-between;
   align-items: center;
 }
-.cart-header h2 { font-size: 1.2rem; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+.cart-header h2 { font-size: 1.2rem; font-weight: 800; display: flex; align-items: center; gap: 10px; color: var(--text-heading); }
 .close-drawer-btn {
   background: transparent;
   color: var(--text-muted);
@@ -799,7 +1070,7 @@ input, select, textarea { font-family: inherit; outline: none; }
   padding: 6px;
   border-radius: var(--radius-sm);
 }
-.close-drawer-btn:hover { color: white; }
+.close-drawer-btn:hover { color: var(--text-heading); }
 
 .cart-items-list {
   flex: 1;
@@ -825,7 +1096,7 @@ input, select, textarea { font-family: inherit; outline: none; }
   object-fit: cover;
   border-radius: var(--radius-sm);
 }
-.cart-item-title { font-size: 0.88rem; font-weight: 600; color: white; line-height: 1.3; }
+.cart-item-title { font-size: 0.88rem; font-weight: 600; color: var(--text-heading); line-height: 1.3; }
 .cart-item-price { font-size: 0.9rem; font-weight: 700; color: var(--primary); margin-top: 4px; }
 .qty-control {
   display: flex;
@@ -838,11 +1109,11 @@ input, select, textarea { font-family: inherit; outline: none; }
 }
 .qty-btn {
   background: transparent;
-  color: white;
+  color: var(--text-heading);
   font-size: 1rem;
   padding: 2px 6px;
 }
-.qty-num { font-size: 0.85rem; font-weight: 700; }
+.qty-num { font-size: 0.85rem; font-weight: 700; color: var(--text-heading); }
 .remove-cart-item {
   color: #ef4444;
   background: transparent;
@@ -865,14 +1136,14 @@ input, select, textarea { font-family: inherit; outline: none; }
 .cart-summary-row.total-row {
   font-size: 1.15rem;
   font-weight: 800;
-  color: white;
+  color: var(--text-heading);
   padding-top: 10px;
   border-top: 1px dashed var(--border-color);
   margin-top: 10px;
 }
 .btn-checkout {
   width: 100%;
-  background: linear-gradient(135deg, var(--primary), #e64a19);
+  background: linear-gradient(135deg, var(--primary), var(--primary-hover));
   color: white;
   padding: 14px;
   border-radius: var(--radius-md);
@@ -920,7 +1191,7 @@ input, select, textarea { font-family: inherit; outline: none; }
   justify-content: space-between;
   align-items: center;
 }
-.modal-title { font-size: 1.25rem; font-weight: 800; color: white; display: flex; align-items: center; gap: 10px; }
+.modal-title { font-size: 1.25rem; font-weight: 800; color: var(--text-heading); display: flex; align-items: center; gap: 10px; }
 .modal-body { padding: 24px; }
 
 /* Payment Methods Selector */
@@ -943,7 +1214,7 @@ input, select, textarea { font-family: inherit; outline: none; }
   transition: var(--transition);
 }
 .pay-tab.active {
-  background: rgba(255, 87, 34, 0.15);
+  background: var(--primary-glow);
   border-color: var(--primary);
   color: var(--primary);
 }
@@ -1000,7 +1271,7 @@ input, select, textarea { font-family: inherit; outline: none; }
   border-radius: var(--radius-lg);
   margin-bottom: 24px;
 }
-.admin-title-area h2 { font-size: 1.4rem; font-weight: 800; color: white; display: flex; align-items: center; gap: 10px; }
+.admin-title-area h2 { font-size: 1.4rem; font-weight: 800; color: var(--text-heading); display: flex; align-items: center; gap: 10px; }
 .admin-title-area p { font-size: 0.85rem; color: var(--text-muted); }
 
 .kpi-grid {
@@ -1031,7 +1302,7 @@ input, select, textarea { font-family: inherit; outline: none; }
 .kpi-card.gold::before { background: var(--accent-gold); }
 
 .kpi-label { font-size: 0.82rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 6px; }
-.kpi-value { font-size: 1.8rem; font-weight: 900; color: white; }
+.kpi-value { font-size: 1.8rem; font-weight: 900; color: var(--text-heading); }
 .kpi-subtext { font-size: 0.78rem; color: var(--accent-green); margin-top: 6px; display: flex; align-items: center; gap: 4px; }
 
 /* Admin Tabs (Stock / Profit / Orders) */
@@ -1072,16 +1343,16 @@ input, select, textarea { font-family: inherit; outline: none; }
   font-size: 0.88rem;
 }
 .admin-table th {
-  background: #0f172a;
+  background: var(--bg-secondary);
   padding: 14px 18px;
   font-weight: 700;
-  color: #94a3b8;
+  color: var(--text-muted);
   border-bottom: 1px solid var(--border-color);
 }
 .admin-table td {
   padding: 14px 18px;
   border-bottom: 1px solid var(--border-color);
-  color: #e2e8f0;
+  color: var(--text-main);
 }
 .admin-table tr:hover { background: var(--bg-card-hover); }
 
@@ -1100,12 +1371,12 @@ input, select, textarea { font-family: inherit; outline: none; }
 .form-group label {
   font-size: 0.8rem;
   font-weight: 600;
-  color: #cbd5e1;
+  color: var(--text-main);
 }
 .form-input {
   background: var(--bg-primary);
   border: 1px solid var(--border-color);
-  color: white;
+  color: var(--text-heading);
   padding: 10px 14px;
   border-radius: var(--radius-md);
   font-size: 0.9rem;
@@ -1118,7 +1389,7 @@ input, select, textarea { font-family: inherit; outline: none; }
 
 /* ================= FOOTER ================= */
 .main-footer {
-  background: #070a12;
+  background: var(--bg-secondary);
   border-top: 1px solid var(--border-color);
   padding: 50px 0 20px;
   margin-top: 40px;
@@ -1132,7 +1403,7 @@ input, select, textarea { font-family: inherit; outline: none; }
 .footer-col h4 {
   font-size: 1rem;
   font-weight: 700;
-  color: white;
+  color: var(--text-heading);
   margin-bottom: 16px;
 }
 .footer-links {
@@ -1152,7 +1423,7 @@ input, select, textarea { font-family: inherit; outline: none; }
   justify-content: space-between;
   align-items: center;
   font-size: 0.82rem;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 /* ================= RESPONSIVE ================= */
@@ -1161,6 +1432,7 @@ input, select, textarea { font-family: inherit; outline: none; }
   .filter-sidebar { display: none; }
   .filter-sidebar.mobile-open { display: block; position: fixed; inset: 0; z-index: 1000; overflow-y: auto; }
   .footer-grid { grid-template-columns: 1fr 1fr; }
+  .theme-dropdown-menu { right: -50px; }
 }
 
 @media (max-width: 640px) {
@@ -1170,4 +1442,5 @@ input, select, textarea { font-family: inherit; outline: none; }
   .footer-grid { grid-template-columns: 1fr; }
   .payment-tabs { grid-template-columns: 1fr 1fr; }
   .admin-table { font-size: 0.78rem; }
+  .theme-dropdown-menu { right: -20px; width: 260px; }
 }

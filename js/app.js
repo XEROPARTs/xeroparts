@@ -18,6 +18,64 @@ let selectedPaymentMethod = 'upi';
 const STORAGE_PRODUCTS = 'xeroparts_products_v1';
 const STORAGE_CART = 'xeroparts_cart_v1';
 const STORAGE_ORDERS = 'xeroparts_orders_v1';
+const STORAGE_THEME = 'xeroparts_theme_v1';
+
+const THEME_NAMES = {
+  'crimson': 'F1 Crimson',
+  'orange': 'Neon Orange',
+  'emerald': 'Petronas F1',
+  'gold': 'Royal Gold',
+  'light-blue': 'Flipkart Blue'
+};
+
+function initTheme() {
+  const savedTheme = localStorage.getItem(STORAGE_THEME) || 'crimson';
+  applyTheme(savedTheme);
+
+  const themeToggleBtn = document.getElementById('themeToggleBtn');
+  const themeDropdownMenu = document.getElementById('themeDropdownMenu');
+  const themeOptions = document.querySelectorAll('.theme-option');
+
+  if (themeToggleBtn && themeDropdownMenu) {
+    themeToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      themeDropdownMenu.classList.toggle('show');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!themeDropdownMenu.contains(e.target) && !themeToggleBtn.contains(e.target)) {
+        themeDropdownMenu.classList.remove('show');
+      }
+    });
+
+    themeOptions.forEach(opt => {
+      opt.addEventListener('click', () => {
+        const selected = opt.dataset.theme;
+        applyTheme(selected);
+        themeDropdownMenu.classList.remove('show');
+      });
+    });
+  }
+}
+
+function applyTheme(themeId) {
+  document.documentElement.setAttribute('data-theme', themeId);
+  localStorage.setItem(STORAGE_THEME, themeId);
+
+  const currentThemeLabel = document.getElementById('currentThemeLabel');
+  if (currentThemeLabel) {
+    currentThemeLabel.textContent = THEME_NAMES[themeId] || 'Theme';
+  }
+
+  // Update active mark on options
+  document.querySelectorAll('.theme-option').forEach(opt => {
+    if (opt.dataset.theme === themeId) {
+      opt.classList.add('active');
+    } else {
+      opt.classList.remove('active');
+    }
+  });
+}
 
 // Owner WhatsApp Number for receiving order notifications
 const OWNER_WHATSAPP_NUMBER = '919876543210';
@@ -725,6 +783,7 @@ function setupEventListeners() {
 
 // Bootstrap Application
 function init() {
+  initTheme();
   loadData();
   renderCategories();
   renderBrands();
