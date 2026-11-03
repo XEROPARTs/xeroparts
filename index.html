@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>XeroParts - India's #1 Genuine Auto Parts Store | Guaranteed Vehicle Fit</title>
   
+  <!-- Favicon (Stylized X Icon) -->
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+  <link rel="shortcut icon" href="favicon.ico">
+  <link rel="apple-touch-icon" href="assets/images/favicon.png">
+  
   <!-- FontAwesome & Google Fonts -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +25,7 @@
   <div class="top-notice-bar">
     <div class="container top-notice-content">
       <div>
-        <i class="fa-solid fa-truck-fast text-orange"></i> Pan-India Express Delivery in 48-72 Hours | 100% Genuine OEM & OES Spares
+        <span class="speed-banner-tag"><span class="speed-stripes">//////</span> FAST ⚙️ RELIABLE ⚙️ GENUINE</span> Pan-India Express Delivery in 48-72 Hours | 100% Genuine OEM Spares
       </div>
       <div class="top-notice-links">
         <a href="page.html?slug=warranty-policy"><i class="fa-solid fa-shield-halved"></i> Warranty Policy</a>
@@ -33,10 +38,9 @@
   <!-- MAIN HEADER -->
   <header class="main-header">
     <div class="container header-inner">
-      <!-- Brand Logo -->
-      <a href="#" class="brand-logo" id="homeLogo">
-        <div class="logo-icon"><i class="fa-solid fa-bolt-lightning"></i></div>
-        <div>XERO<span class="highlight">PARTS</span></div>
+      <!-- Brand Logo with Official Xeroparts Artwork -->
+      <a href="#" class="brand-logo" id="homeLogo" title="XeroParts - Fast • Reliable • Genuine">
+        <img src="assets/images/logo.png" alt="Xeroparts" class="main-brand-logo-img">
       </a>
 
       <!-- Flipkart-Style Global Search -->
@@ -71,7 +75,23 @@
               <span>Choose Theme</span>
               <span style="font-size: 0.68rem; text-transform: none; opacity: 0.7;">Instant Live Preview</span>
             </div>
-            <div class="theme-option active" data-theme="crimson">
+            <div class="theme-option active" data-theme="xeroblue">
+              <div class="theme-swatch" style="background: linear-gradient(135deg, #307fe2, #0a0a5f); border: 2px solid #307fe2;"></div>
+              <div class="theme-info">
+                <div class="theme-name">XeroParts Brand Blue</div>
+                <div class="theme-desc">Electric Cerulean & Precision Navy</div>
+              </div>
+              <i class="fa-solid fa-check theme-check"></i>
+            </div>
+            <div class="theme-option" data-theme="light">
+              <div class="theme-swatch" style="background: linear-gradient(135deg, #307fe2, #ffffff); border: 2px solid #307fe2;"></div>
+              <div class="theme-info">
+                <div class="theme-name">Clean Daylight White</div>
+                <div class="theme-desc">Modern Light Mode</div>
+              </div>
+              <i class="fa-solid fa-check theme-check"></i>
+            </div>
+            <div class="theme-option" data-theme="f1-crimson">
               <div class="theme-swatch" style="background: linear-gradient(135deg, #e50914, #0a0a0d); border: 2px solid #e50914;"></div>
               <div class="theme-info">
                 <div class="theme-name">F1 Racing Crimson</div>
@@ -87,27 +107,11 @@
               </div>
               <i class="fa-solid fa-check theme-check"></i>
             </div>
-            <div class="theme-option" data-theme="emerald">
-              <div class="theme-swatch" style="background: linear-gradient(135deg, #00d2be, #071017); border: 2px solid #00d2be;"></div>
-              <div class="theme-info">
-                <div class="theme-name">Petronas F1 Cyan</div>
-                <div class="theme-desc">Mercedes-AMG High-Tech Motorsport</div>
-              </div>
-              <i class="fa-solid fa-check theme-check"></i>
-            </div>
             <div class="theme-option" data-theme="gold">
               <div class="theme-swatch" style="background: linear-gradient(135deg, #eab308, #0a0b0e); border: 2px solid #eab308;"></div>
               <div class="theme-info">
                 <div class="theme-name">Luxury Royal Gold</div>
                 <div class="theme-desc">German Salon / Porsche Dark</div>
-              </div>
-              <i class="fa-solid fa-check theme-check"></i>
-            </div>
-            <div class="theme-option" data-theme="light-blue">
-              <div class="theme-swatch" style="background: linear-gradient(135deg, #2874f0, #ffffff); border: 2px solid #2874f0;"></div>
-              <div class="theme-info">
-                <div class="theme-name">Flipkart Royal Blue</div>
-                <div class="theme-desc">Modern Light Marketplace</div>
               </div>
               <i class="fa-solid fa-check theme-check"></i>
             </div>
@@ -678,10 +682,9 @@
     <div class="container">
       <div class="footer-grid">
         <div class="footer-col">
-          <div class="brand-logo" style="margin-bottom: 14px;">
-            <div class="logo-icon"><i class="fa-solid fa-bolt-lightning"></i></div>
-            <div>XERO<span class="highlight">PARTS</span></div>
-          </div>
+          <a href="#" class="brand-logo" style="margin-bottom: 14px; display: inline-block;">
+            <img src="assets/images/logo.png" alt="Xeroparts" style="height: 44px; width: auto; object-fit: contain;">
+          </a>
           <p style="color: #94a3b8; font-size: 0.9rem; margin-bottom: 14px;">
             India's most trusted digital spare parts platform. Delivering genuine OEM & OES spare parts directly to your garage with instant chassis & number plate compatibility.
           </p>

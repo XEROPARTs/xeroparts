@@ -21,15 +21,15 @@ const STORAGE_ORDERS = 'xeroparts_orders_v1';
 const STORAGE_THEME = 'xeroparts_theme_v1';
 
 const THEME_NAMES = {
-  'crimson': 'F1 Crimson',
+  'xeroblue': 'Brand Blue',
+  'light': 'Daylight',
+  'f1-crimson': 'F1 Crimson',
   'orange': 'Neon Orange',
-  'emerald': 'Petronas F1',
-  'gold': 'Royal Gold',
-  'light-blue': 'Flipkart Blue'
+  'gold': 'Royal Gold'
 };
 
 function initTheme() {
-  const savedTheme = localStorage.getItem(STORAGE_THEME) || 'crimson';
+  const savedTheme = localStorage.getItem(STORAGE_THEME) || 'xeroblue';
   applyTheme(savedTheme);
 
   const themeToggleBtn = document.getElementById('themeToggleBtn');

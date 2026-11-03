@@ -1,11 +1,9 @@
 /* ==========================================================================
-   XEROPARTS - Modern Automotive E-Commerce & Management Platform
-   Multi-Theme System:
-   1. F1 Racing Crimson & Carbon (Default)
-   2. Neon Racing Orange (Titanium Obsidian)
-   3. Petronas F1 Cyan / Emerald (Electric Motorsport)
-   4. Luxury Obsidian & Royal Gold (German Luxury)
-   5. Clean Flipkart Royal Blue & Crisp White (Light Mode)
+   XEROPARTS - Official Brand Theme & Design System
+   Brand Colors:
+   - Cerulean / Electric Sky Blue: #307FE2 / #2563EB (Logo Text & Wrench)
+   - Deep Precision Navy: #0A0A5F / #070B18 (Stylized 'X' & Banner)
+   - Accent Sky Blue / Glow: #60A5FA / rgba(48, 127, 226, 0.35)
    ========================================================================== */
 
 :root {
@@ -21,9 +19,73 @@
   --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
-/* ================= 1. THEME: F1 RACING CRIMSON (DEFAULT) ================= */
-:root, [data-theme="crimson"] {
-  --theme-id: 'crimson';
+/* ================= 1. THEME: OFFICIAL XEROPARTS ELECTRIC BLUE & NAVY (DEFAULT) ================= */
+:root, [data-theme="xeroblue"], [data-theme="default"], [data-theme="crimson"] {
+  --theme-id: 'xeroblue';
+  --bg-primary: #070b18;
+  --bg-secondary: #0c1228;
+  --bg-card: #111a38;
+  --bg-card-hover: #182550;
+  --border-color: #1e2e60;
+  --border-light: #2b4082;
+  
+  --primary: #307fe2;
+  --primary-hover: #1e6bd1;
+  --primary-glow: rgba(48, 127, 226, 0.35);
+  --primary-light: #60a5fa;
+  --navy-dark: #0a0a5f;
+  
+  --accent-blue: #38bdf8;
+  --accent-green: #10b981;
+  --accent-gold: #f59e0b;
+  --accent-red: #ef4444;
+  
+  --text-main: #f8fafc;
+  --text-heading: #ffffff;
+  --text-muted: #94a3b8;
+  --text-dark: #070b18;
+  
+  --header-bg: rgba(7, 11, 24, 0.95);
+  --hero-glow: rgba(48, 127, 226, 0.22);
+  --card-gradient: linear-gradient(135deg, rgba(48, 127, 226, 0.12), transparent 60%);
+  --logo-gradient: linear-gradient(135deg, #0a0a5f, #307fe2);
+}
+
+/* ================= 2. THEME: XEROPARTS CLEAN DAYLIGHT (LIGHT MODE) ================= */
+[data-theme="light"], [data-theme="light-blue"] {
+  --theme-id: 'light';
+  --bg-primary: #f4f7fc;
+  --bg-secondary: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f0f5ff;
+  --border-color: #dce4f0;
+  --border-light: #cbd5e1;
+  
+  --primary: #307fe2;
+  --primary-hover: #1e6bd1;
+  --primary-glow: rgba(48, 127, 226, 0.25);
+  --primary-light: #60a5fa;
+  --navy-dark: #0a0a5f;
+  
+  --accent-blue: #2563eb;
+  --accent-green: #10b981;
+  --accent-gold: #f59e0b;
+  --accent-red: #ef4444;
+  
+  --text-main: #1e293b;
+  --text-heading: #0a0a5f;
+  --text-muted: #64748b;
+  --text-dark: #0f172a;
+  
+  --header-bg: rgba(255, 255, 255, 0.96);
+  --hero-glow: rgba(48, 127, 226, 0.12);
+  --card-gradient: linear-gradient(135deg, rgba(48, 127, 226, 0.06), transparent 60%);
+  --logo-gradient: linear-gradient(135deg, #0a0a5f, #307fe2);
+}
+
+/* ================= 3. THEME: F1 RACING CRIMSON ================= */
+[data-theme="f1-crimson"] {
+  --theme-id: 'f1-crimson';
   --bg-primary: #0a0a0d;
   --bg-secondary: #121217;
   --bg-card: #181822;
@@ -35,6 +97,7 @@
   --primary-hover: #c40811;
   --primary-glow: rgba(229, 9, 20, 0.35);
   --primary-light: #ff4d58;
+  --navy-dark: #4a0000;
   
   --accent-blue: #38bdf8;
   --accent-green: #10b981;
@@ -52,7 +115,7 @@
   --logo-gradient: linear-gradient(135deg, #e50914, #990000);
 }
 
-/* ================= 2. THEME: NEON RACING ORANGE (TITANIUM OBSIDIAN) ================= */
+/* ================= 4. THEME: NEON RACING ORANGE ================= */
 [data-theme="orange"] {
   --theme-id: 'orange';
   --bg-primary: #0b0f19;
@@ -66,6 +129,7 @@
   --primary-hover: #f4511e;
   --primary-glow: rgba(255, 87, 34, 0.3);
   --primary-light: #ff8a65;
+  --navy-dark: #001244;
   
   --accent-blue: #0284c7;
   --accent-green: #10b981;
@@ -83,38 +147,7 @@
   --logo-gradient: linear-gradient(135deg, #ff5722, #e64a19);
 }
 
-/* ================= 3. THEME: PETRONAS CYAN / EMERALD (ELECTRIC F1) ================= */
-[data-theme="emerald"] {
-  --theme-id: 'emerald';
-  --bg-primary: #071017;
-  --bg-secondary: #0d1924;
-  --bg-card: #112232;
-  --bg-card-hover: #182e44;
-  --border-color: #1c364e;
-  --border-light: #284c6e;
-  
-  --primary: #00d2be;
-  --primary-hover: #00b3a2;
-  --primary-glow: rgba(0, 210, 190, 0.35);
-  --primary-light: #5df0e2;
-  
-  --accent-blue: #00d2be;
-  --accent-green: #10b981;
-  --accent-gold: #fbbf24;
-  --accent-red: #f43f5e;
-  
-  --text-main: #f1f5f9;
-  --text-heading: #ffffff;
-  --text-muted: #94a3b8;
-  --text-dark: #071017;
-  
-  --header-bg: rgba(7, 16, 23, 0.95);
-  --hero-glow: rgba(0, 210, 190, 0.16);
-  --card-gradient: linear-gradient(135deg, rgba(0, 210, 190, 0.1), transparent 60%);
-  --logo-gradient: linear-gradient(135deg, #00d2be, #008779);
-}
-
-/* ================= 4. THEME: LUXURY OBSIDIAN & ROYAL GOLD ================= */
+/* ================= 5. THEME: LUXURY OBSIDIAN GOLD ================= */
 [data-theme="gold"] {
   --theme-id: 'gold';
   --bg-primary: #0a0b0e;
@@ -128,6 +161,7 @@
   --primary-hover: #ca8a04;
   --primary-glow: rgba(234, 179, 8, 0.35);
   --primary-light: #fde047;
+  --navy-dark: #0a0a5f;
   
   --accent-blue: #38bdf8;
   --accent-green: #10b981;
@@ -143,37 +177,6 @@
   --hero-glow: rgba(234, 179, 8, 0.15);
   --card-gradient: linear-gradient(135deg, rgba(234, 179, 8, 0.1), transparent 60%);
   --logo-gradient: linear-gradient(135deg, #eab308, #b45309);
-}
-
-/* ================= 5. THEME: CLEAN FLIPKART MODERN ROYAL BLUE (LIGHT) ================= */
-[data-theme="light-blue"] {
-  --theme-id: 'light-blue';
-  --bg-primary: #f1f3f6;
-  --bg-secondary: #ffffff;
-  --bg-card: #ffffff;
-  --bg-card-hover: #f8fafc;
-  --border-color: #e2e8f0;
-  --border-light: #cbd5e1;
-  
-  --primary: #2874f0;
-  --primary-hover: #125cdb;
-  --primary-glow: rgba(40, 116, 240, 0.25);
-  --primary-light: #60a5fa;
-  
-  --accent-blue: #2874f0;
-  --accent-green: #10b981;
-  --accent-gold: #ff9f00;
-  --accent-red: #ef4444;
-  
-  --text-main: #1e293b;
-  --text-heading: #0f172a;
-  --text-muted: #64748b;
-  --text-dark: #0f172a;
-  
-  --header-bg: rgba(255, 255, 255, 0.95);
-  --hero-glow: rgba(40, 116, 240, 0.1);
-  --card-gradient: linear-gradient(135deg, rgba(40, 116, 240, 0.05), transparent 60%);
-  --logo-gradient: linear-gradient(135deg, #2874f0, #134db5);
 }
 
 * {
@@ -218,7 +221,7 @@ input, select, textarea { font-family: inherit; outline: none; }
 }
 .badge-orange { background: var(--primary-glow); color: var(--primary); border: 1px solid var(--primary); }
 .badge-green { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
-.badge-blue { background: rgba(2, 132, 199, 0.15); color: #38bdf8; border: 1px solid rgba(2, 132, 199, 0.3); }
+.badge-blue { background: rgba(48, 127, 226, 0.15); color: #60a5fa; border: 1px solid rgba(48, 127, 226, 0.3); }
 .badge-red { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
 
 /* ================= HEADER & NAVIGATION ================= */
@@ -226,7 +229,7 @@ input, select, textarea { font-family: inherit; outline: none; }
   background: var(--bg-secondary);
   color: var(--text-muted);
   font-size: 0.8rem;
-  padding: 6px 0;
+  padding: 7px 0;
   border-bottom: 1px solid var(--border-color);
 }
 .top-notice-content {
@@ -255,32 +258,47 @@ input, select, textarea { font-family: inherit; outline: none; }
   align-items: center;
   justify-content: space-between;
   gap: 18px;
-  padding: 13px 0;
+  padding: 10px 0;
 }
 
 .brand-logo {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 1.6rem;
-  font-weight: 900;
-  letter-spacing: -0.5px;
-  color: var(--text-heading);
+  gap: 12px;
+  text-decoration: none;
 }
-.brand-logo .logo-icon {
-  background: var(--logo-gradient);
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-md);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.main-brand-logo-img {
+  height: 48px;
+  width: auto;
+  max-width: 220px;
+  object-fit: contain;
+  transition: transform 0.2s ease, filter 0.2s ease;
+  filter: drop-shadow(0 2px 10px rgba(48, 127, 226, 0.2));
+}
+.main-brand-logo-img:hover {
+  transform: scale(1.02);
+}
+
+/* Speed Stripes Banner styling from Logo */
+.speed-banner-tag {
+  background: linear-gradient(90deg, #0a0a5f, #1e3a8a);
   color: white;
-  box-shadow: 0 4px 14px var(--primary-glow);
-  transition: var(--transition);
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 2px 8px rgba(10, 10, 95, 0.4);
 }
-.brand-logo span.highlight {
-  color: var(--primary);
+.speed-stripes {
+  letter-spacing: -1px;
+  font-style: italic;
+  font-weight: 900;
+  color: #60a5fa;
 }
 
 /* Search bar (Flipkart style) */
@@ -413,7 +431,7 @@ input, select, textarea { font-family: inherit; outline: none; }
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
-  width: 290px;
+  width: 300px;
   background: var(--bg-secondary);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
@@ -874,14 +892,14 @@ input, select, textarea { font-family: inherit; outline: none; }
 }
 .product-card:hover {
   transform: translateY(-4px);
-  border-color: var(--border-light);
+  border-color: var(--primary);
   box-shadow: 0 12px 28px rgba(0,0,0,0.3);
 }
 
 .product-image-wrap {
   position: relative;
   height: 190px;
-  background: #0f172a;
+  background: #0a0e24;
   overflow: hidden;
 }
 .product-image-wrap img {
@@ -903,12 +921,12 @@ input, select, textarea { font-family: inherit; outline: none; }
   position: absolute;
   bottom: 8px;
   right: 8px;
-  background: rgba(15, 23, 42, 0.85);
+  background: rgba(10, 14, 36, 0.85);
   backdrop-filter: blur(4px);
   font-size: 0.7rem;
   padding: 2px 8px;
   border-radius: 4px;
-  color: #38bdf8;
+  color: #60a5fa;
   font-weight: 600;
 }
 
@@ -1298,7 +1316,7 @@ input, select, textarea { font-family: inherit; outline: none; }
   background: var(--primary);
 }
 .kpi-card.green::before { background: var(--accent-green); }
-.kpi-card.blue::before { background: var(--accent-blue); }
+.kpi-card.blue::before { background: var(--primary); }
 .kpi-card.gold::before { background: var(--accent-gold); }
 
 .kpi-label { font-size: 0.82rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 6px; }
@@ -1443,4 +1461,5 @@ input, select, textarea { font-family: inherit; outline: none; }
   .payment-tabs { grid-template-columns: 1fr 1fr; }
   .admin-table { font-size: 0.78rem; }
   .theme-dropdown-menu { right: -20px; width: 260px; }
+  .main-brand-logo-img { height: 38px; }
 }
