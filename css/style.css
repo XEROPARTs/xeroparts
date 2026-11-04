@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    XEROPARTS - Official Brand Theme & Design System
    Brand Colors:
    - Cerulean / Electric Sky Blue: #307FE2 / #2563EB (Logo Text & Wrench)
@@ -264,40 +264,41 @@ input, select, textarea { font-family: inherit; outline: none; }
 .brand-logo {
   display: inline-flex;
   align-items: center;
-  background: #ffffff;
-  padding: 6px 14px;
-  border-radius: 12px;
-  border: 1.5px solid rgba(48, 127, 226, 0.35);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.8);
+  background: transparent !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
   text-decoration: none;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease;
 }
 .brand-logo:hover {
-  transform: translateY(-2px) scale(1.02);
-  box-shadow: 0 6px 22px rgba(48, 127, 226, 0.35);
-  border-color: var(--primary);
+  transform: translateY(-1px);
+  opacity: 0.92;
+  box-shadow: none !important;
+  border: none !important;
 }
 .main-brand-logo-img {
-  height: 44px;
+  height: 48px;
   width: auto;
-  max-width: 220px;
+  max-width: 240px;
   object-fit: contain;
   display: block;
-  filter: drop-shadow(0 1px 2px rgba(10, 10, 95, 0.15));
+  filter: none !important;
 }
 .main-brand-logo-img:hover {
-  transform: scale(1.02);
+  transform: none;
 }
 
-/* Enhanced logo glow in dark themes */
+/* Box-free logo for all themes */
 [data-theme="xeroblue"] .brand-logo,
 [data-theme="dark"] .brand-logo,
 [data-theme="f1-crimson"] .brand-logo,
 [data-theme="orange"] .brand-logo,
 [data-theme="gold"] .brand-logo {
-  background: #ffffff;
-  border-color: #60a5fa;
-  box-shadow: 0 0 20px rgba(48, 127, 226, 0.35), 0 4px 14px rgba(0, 0, 0, 0.5);
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 
 /* Speed Stripes Banner styling from Logo */
@@ -578,8 +579,9 @@ input, select, textarea { font-family: inherit; outline: none; }
 
 /* ================= HERO & INDIAN VEHICLE PLATE SEARCH ================= */
 .hero-banner {
-  background: radial-gradient(circle at 50% 20%, var(--hero-glow) 0%, var(--bg-primary) 70%), url('https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1600&q=80') center/cover;
-  padding: 50px 0 40px;
+  background: linear-gradient(180deg, rgba(7, 14, 38, 0.88) 0%, rgba(10, 18, 48, 0.95) 100%),
+              url('https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+  padding: 60px 0 50px;
   position: relative;
   border-bottom: 1px solid var(--border-color);
 }
@@ -589,17 +591,23 @@ input, select, textarea { font-family: inherit; outline: none; }
   margin: 0 auto;
 }
 .hero-title {
-  font-size: 2.5rem;
+  font-size: 2.6rem;
   font-weight: 900;
-  line-height: 1.2;
+  line-height: 1.25;
   margin-bottom: 14px;
-  color: var(--text-heading);
+  color: #ffffff !important;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
 }
-.hero-title span { color: var(--primary); }
+.hero-title span {
+  color: #38bdf8 !important;
+  text-shadow: 0 0 24px rgba(56, 189, 248, 0.5);
+}
 .hero-subtitle {
-  font-size: 1.1rem;
-  color: var(--text-muted);
+  font-size: 1.15rem;
+  color: #e2e8f0 !important;
   margin-bottom: 30px;
+  font-weight: 500;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
 }
 
 /* INDIAN VEHICLE NUMBER PLATE LOOKUP WIDGET */

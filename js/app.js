@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    XEROPARTS - MAIN APPLICATION CONTROLLER
    ========================================================================== */
 
@@ -78,7 +78,7 @@ function applyTheme(themeId) {
 }
 
 // Owner WhatsApp Number for receiving order notifications
-const OWNER_WHATSAPP_NUMBER = '919876543210';
+const OWNER_WHATSAPP_NUMBER = '919711120134';
 
 // Initialize data from localStorage or defaults
 function loadData() {
