@@ -111,6 +111,12 @@
           </div>
         </div>
 
+        <!-- Customer Account / Garage Button -->
+        <a href="account.html" id="accountHeaderBtn" class="action-btn" title="Login, Saved Vehicles & Order History">
+          <i class="fa-regular fa-user"></i>
+          <span id="accountHeaderLabel">Account</span>
+        </a>
+
         <!-- Wishlist Filter Button -->
         <button id="wishlistToggleBtn" class="action-btn" type="button" title="Saved Wishlist Parts">
           <i class="fa-regular fa-heart" style="color: #ef4444;"></i>
@@ -432,9 +438,20 @@
     </div>
 
     <div class="cart-footer">
+      <!-- Coupon Code Box -->
+      <div class="coupon-box-wrap">
+        <input type="text" id="couponCodeInput" class="form-input" placeholder="Coupon (e.g. WELCOME100, XERO10)" style="padding: 7px 10px; font-size: 0.82rem; flex: 1;">
+        <button type="button" id="applyCouponBtn" class="action-btn" style="padding: 7px 12px; font-size: 0.8rem; background: var(--primary); color: #fff; border: none;">Apply</button>
+      </div>
+      <div id="couponStatusMsg" style="font-size: 0.76rem; margin-bottom: 8px; display: none;"></div>
+
       <div class="cart-summary-row">
         <span>Items Subtotal:</span>
         <span id="cartSubtotal">₹0</span>
+      </div>
+      <div id="cartDiscountRow" class="cart-summary-row" style="display: none; color: var(--accent-green); font-weight: 700;">
+        <span>Coupon Discount (<span id="cartCouponCodeLabel"></span>):</span>
+        <span id="cartDiscountAmount">-₹0</span>
       </div>
       <div class="cart-summary-row">
         <span>Estimated GST (18% included):</span>
@@ -465,7 +482,13 @@
       </div>
       <div class="modal-body">
         
-        <!-- Step 1: Customer Details -->
+        <!-- Step 1: Customer Details (Guest or Logged-in) -->
+        <div id="savedAddrSelectWrap" style="display: none; margin-bottom: 14px; padding: 10px 12px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md);">
+          <label style="font-size: 0.78rem; font-weight: 700; color: var(--primary); display: block; margin-bottom: 6px;">
+            <i class="fa-solid fa-bolt"></i> Quick-Fill from Saved Addresses:
+          </label>
+          <select id="savedAddrSelect" class="form-input" style="width: 100%; padding: 8px;"></select>
+        </div>
         <h4 style="color: var(--text-heading); margin-bottom: 12px; font-size: 1rem;"><i class="fa-solid fa-location-dot text-orange"></i> Shipping & Contact Details</h4>
         <div class="form-grid" style="margin-bottom: 20px;">
           <div class="form-group">

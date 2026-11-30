@@ -1918,6 +1918,78 @@ input, select, textarea { font-family: inherit; outline: none; }
   font-weight: 600;
 }
 
+/* ================= CUSTOMER ACCOUNT & COUPONS ================= */
+.coupon-box-wrap {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.acc-auth-wrapper {
+  display: flex;
+  justify-content: center;
+  padding: 20px 0;
+}
+.acc-auth-card {
+  width: 100%;
+  max-width: 480px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  padding: 28px;
+  box-shadow: var(--shadow-md);
+}
+.acc-alert-err {
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #ef4444;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  font-size: 0.85rem;
+  margin-bottom: 14px;
+}
+.acc-welcome-bar {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  padding: 22px 26px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+.acc-cards-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.acc-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+.acc-order-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.acc-order-items {
+  border-top: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+  padding: 8px 0;
+  margin-bottom: 12px;
+}
+.acc-order-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 /* ================= RESPONSIVE DESIGN (ALL DEVICES & SCREEN SIZES) ================= */
 
 /* 1. Big Screens & Large Desktops (1440px+) */
@@ -2012,7 +2084,7 @@ input, select, textarea { font-family: inherit; outline: none; }
   .main-brand-logo-img { height: 38px; max-width: 170px; }
   .header-actions { gap: 6px; }
   .action-btn, .action-btn.theme-btn { padding: 7px 10px; font-size: 0.78rem; gap: 5px; }
-  #currentThemeLabel, #adminToggleText { display: none; }
+  #currentThemeLabel, #adminToggleText, #accountHeaderLabel, #wishlistBtnLabel { display: none; }
   .search-category-select { max-width: 112px; padding: 6px; font-size: 0.78rem; }
   .search-input { padding: 7px 10px; font-size: 0.85rem; min-width: 0; }
   .search-btn { width: 34px; height: 34px; flex-shrink: 0; }

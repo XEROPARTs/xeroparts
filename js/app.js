@@ -10,6 +10,7 @@ import {
   getFuelsForModelYear,
   getEnginesForSelection
 } from './vehicles-db.js';
+import { getActiveCustomer, validateCoupon } from './customer-service.js';
 
 // Application State
 let products = [];
@@ -22,6 +23,7 @@ let wishlistOnly = false;
 let activeBrand = null;
 let activeVehicle = null; // { plate, brand, model, year, fuel, engine }
 let selectedPaymentMethod = 'upi';
+let activeCoupon = null; // { code, discount }
 
 // Storage keys
 const STORAGE_PRODUCTS = 'xeroparts_products_v1';
@@ -741,11 +743,34 @@ function updateCartUI() {
     `;
   }).join('');
 
+  // Re-calculate coupon if active
+  let discountAmt = 0;
+  const discountRow = document.getElementById('cartDiscountRow');
+  const couponLabel = document.getElementById('cartCouponCodeLabel');
+  const discountAmtEl = document.getElementById('cartDiscountAmount');
+
+  if (activeCoupon && activeCoupon.code) {
+    const check = validateCoupon(activeCoupon.code, subtotal);
+    if (check.valid) {
+      discountAmt = check.discount;
+      activeCoupon.discount = discountAmt;
+      if (discountRow) discountRow.style.display = 'flex';
+      if (couponLabel) couponLabel.textContent = activeCoupon.code;
+      if (discountAmtEl) discountAmtEl.textContent = `-₹${discountAmt.toLocaleString('en-IN')}`;
+    } else {
+      activeCoupon = null;
+      if (discountRow) discountRow.style.display = 'none';
+    }
+  } else if (discountRow) {
+    discountRow.style.display = 'none';
+  }
+
+  const finalTotal = Math.max(0, subtotal - discountAmt);
   // GST (18% included)
-  const gstAmount = Math.round((subtotal * 18) / 118);
+  const gstAmount = Math.round((finalTotal * 18) / 118);
   cartSubtotal.textContent = `₹${subtotal.toLocaleString('en-IN')}`;
   cartTax.textContent = `₹${gstAmount.toLocaleString('en-IN')}`;
-  cartGrandTotal.textContent = `₹${subtotal.toLocaleString('en-IN')}`;
+  cartGrandTotal.textContent = `₹${finalTotal.toLocaleString('en-IN')}`;
 }
 
 function openCartDrawer() {
@@ -766,8 +791,41 @@ function openCheckoutModal() {
     return;
   }
 
-  const grandTotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+  const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+  const discountAmt = activeCoupon ? activeCoupon.discount : 0;
+  const grandTotal = Math.max(0, subtotal - discountAmt);
   upiPayableAmount.textContent = `₹${grandTotal.toLocaleString('en-IN')}`;
+
+  // Pre-fill logged-in customer details & saved addresses
+  const activeUser = getActiveCustomer();
+  const savedAddrWrap = document.getElementById('savedAddrSelectWrap');
+  const savedAddrSel = document.getElementById('savedAddrSelect');
+  if (activeUser) {
+    const nameEl = document.getElementById('custName');
+    const phoneEl = document.getElementById('custPhone');
+    if (nameEl && !nameEl.value) nameEl.value = activeUser.name || '';
+    if (phoneEl && !phoneEl.value) phoneEl.value = activeUser.phone || '';
+
+    const addrs = activeUser.savedAddresses || [];
+    if (addrs.length > 0 && savedAddrWrap && savedAddrSel) {
+      savedAddrWrap.style.display = 'block';
+      savedAddrSel.innerHTML = '<option value="">-- Choose a saved address --</option>' +
+        addrs.map((a, idx) => `<option value="${idx}">${a.label}: ${a.address}, ${a.city} (${a.pincode})</option>`).join('');
+      savedAddrSel.onchange = () => {
+        const chosen = addrs[savedAddrSel.value];
+        if (!chosen) return;
+        document.getElementById('custName').value = chosen.name || '';
+        document.getElementById('custPhone').value = chosen.phone || '';
+        document.getElementById('custAddress').value = chosen.address || '';
+        document.getElementById('custCity').value = chosen.city || '';
+        document.getElementById('custPincode').value = chosen.pincode || '';
+      };
+    } else if (savedAddrWrap) {
+      savedAddrWrap.style.display = 'none';
+    }
+  } else if (savedAddrWrap) {
+    savedAddrWrap.style.display = 'none';
+  }
 
   // Generate Real Interactive UPI QR Code
   // Standard Indian NPCI UPI URI Scheme
@@ -807,8 +865,11 @@ function handleOrderPlacement() {
   }
 
   const orderId = '#XP-' + Math.floor(100000 + Math.random() * 900000);
-  const grandTotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-  const vehicleText = activeVehicle ? `${activeVehicle.brand} ${activeVehicle.model} (${activeVehicle.plate})` : 'Standard Customer Vehicle';
+  const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+  const discountAmt = activeCoupon ? activeCoupon.discount : 0;
+  const grandTotal = Math.max(0, subtotal - discountAmt);
+  const activeUser = getActiveCustomer();
+  const vehicleText = activeVehicle ? `${activeVehicle.brand} ${activeVehicle.model} (${activeVehicle.plate || activeVehicle.year})` : 'Standard Customer Vehicle';
 
   let paymentDetailText = selectedPaymentMethod.toUpperCase();
   if (selectedPaymentMethod === 'netbanking') {
@@ -852,16 +913,22 @@ ${itemsText}
   // Save order to history
   const newOrder = {
     id: orderId,
+    customerId: activeUser ? activeUser.id : null,
     customerName: name,
     phone: cleanPhone,
     vehicle: vehicleText,
     items: [...cart],
+    subtotal: subtotal,
+    discount: discountAmt,
+    couponCode: activeCoupon ? activeCoupon.code : null,
     total: grandTotal,
+    status: 'Confirmed',
     paymentMethod: selectedPaymentMethod,
     whatsappLink: whatsappUrl,
     timestamp: Date.now()
   };
   saveOrder(newOrder);
+  activeCoupon = null;
 
   // Clear cart
   cart = [];
@@ -981,6 +1048,28 @@ function setupEventListeners() {
   cartDrawerOverlay.addEventListener('click', closeCartDrawer);
   proceedToCheckoutBtn.addEventListener('click', openCheckoutModal);
 
+  // Coupon Apply
+  const applyCouponBtn = document.getElementById('applyCouponBtn');
+  if (applyCouponBtn) {
+    applyCouponBtn.addEventListener('click', () => {
+      const code = document.getElementById('couponCodeInput')?.value || '';
+      const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+      const res = validateCoupon(code, subtotal);
+      const msgEl = document.getElementById('couponStatusMsg');
+      if (msgEl) {
+        msgEl.style.display = 'block';
+        msgEl.style.color = res.valid ? '#10b981' : '#ef4444';
+        msgEl.textContent = res.message;
+      }
+      if (res.valid) {
+        activeCoupon = { code: res.code, discount: res.discount };
+      } else {
+        activeCoupon = null;
+      }
+      updateCartUI();
+    });
+  }
+
   // Checkout Modal
   closeCheckoutModalBtn.addEventListener('click', closeCheckoutModal);
   checkoutModal.addEventListener('click', (e) => {
@@ -1075,8 +1164,22 @@ function init() {
   updateWishlistUI();
   setupEventListeners();
 
-  // Deep-link actions from product.html
+  // Update header account label if logged in
+  const activeUser = getActiveCustomer();
+  const accLabel = document.getElementById('accountHeaderLabel');
+  if (activeUser && accLabel) {
+    accLabel.textContent = activeUser.name.split(' ')[0];
+  }
+
+  // Deep-link actions from product.html or account.html
   const params = new URLSearchParams(window.location.search);
+  const pBrand = params.get('brand');
+  const pModel = params.get('model');
+  const pYear = params.get('year');
+  const pFuel = params.get('fuel');
+  if (pBrand && pModel) {
+    setVehicleFilter({ brand: pBrand, model: pModel, year: pYear ? parseInt(pYear, 10) : null, fuel: pFuel || null });
+  }
   if (params.get('checkout') === '1') {
     openCheckoutModal();
   } else if (params.get('openCart') === '1') {
