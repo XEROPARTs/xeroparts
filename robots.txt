@@ -11,6 +11,9 @@ Disallow: /*?debug=*
 # Allow public shopping pages
 Allow: /
 Allow: /index.html
+Allow: /product.html
 Allow: /page.html
 Allow: /css/
 Allow: /js/
+
+Sitemap: https://xeroparts.com/sitemap.xml

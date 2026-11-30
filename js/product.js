@@ -3,6 +3,7 @@
    ========================================================================== */
 
 import { INITIAL_PRODUCTS, CATEGORIES } from './data.js';
+import { initGoogleTracking, trackEcommerceEvent } from './tracking.js';
 
 const STORAGE_PRODUCTS = 'xeroparts_products_v1';
 const STORAGE_CART = 'xeroparts_cart_v1';
@@ -89,6 +90,7 @@ function getEstimatedDeliveryText() {
 
 function renderProductPage() {
   applySavedTheme();
+  initGoogleTracking();
   const cart = getCart();
   updateCartBadge(cart);
 
@@ -110,6 +112,35 @@ function renderProductPage() {
 
   document.getElementById('prodDocTitle').textContent = `${product.name} (${product.oemNumber || product.id}) | XeroParts`;
   document.getElementById('prodMetaDesc').setAttribute('content', `${product.name} - OEM ${product.oemNumber}. Verified compatibility for ${(product.compatibleModels || []).join(', ')}.`);
+  const canonEl = document.getElementById('prodCanonical');
+  if (canonEl) canonEl.href = `https://xeroparts.com/product.html?id=${encodeURIComponent(product.id)}`;
+
+  // Inject JSON-LD Product Schema
+  const schemaScript = document.createElement('script');
+  schemaScript.type = 'application/ld+json';
+  schemaScript.textContent = JSON.stringify({
+    '@context': 'https://schema.org/',
+    '@type': 'Product',
+    name: product.name,
+    image: product.image || FALLBACK_IMG,
+    description: product.description || product.name,
+    sku: product.id,
+    mpn: product.oemNumber || product.id,
+    brand: { '@type': 'Brand', name: product.manufacturer || product.brand },
+    offers: {
+      '@type': 'Offer',
+      url: `https://xeroparts.com/product.html?id=${encodeURIComponent(product.id)}`,
+      priceCurrency: 'INR',
+      price: product.price,
+      availability: product.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock'
+    }
+  });
+  document.head.appendChild(schemaScript);
+  trackEcommerceEvent('view_item', {
+    currency: 'INR',
+    value: product.price,
+    items: [{ item_id: product.id, item_name: product.name, price: product.price }]
+  });
   document.getElementById('crumbCategory').textContent = catName;
   document.getElementById('crumbName').textContent = product.name;
 

@@ -1990,6 +1990,29 @@ input, select, textarea { font-family: inherit; outline: none; }
   gap: 10px;
 }
 
+/* Floating WhatsApp Support Button */
+.whatsapp-float-btn {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  z-index: 880;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #25D366;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.75rem;
+  box-shadow: 0 6px 20px rgba(37, 211, 102, 0.45);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.whatsapp-float-btn:hover {
+  transform: translateY(-3px) scale(1.06);
+  box-shadow: 0 10px 26px rgba(37, 211, 102, 0.55);
+}
+
 /* ================= RESPONSIVE DESIGN (ALL DEVICES & SCREEN SIZES) ================= */
 
 /* 1. Big Screens & Large Desktops (1440px+) */

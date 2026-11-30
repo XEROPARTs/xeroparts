@@ -11,6 +11,7 @@ import {
   getEnginesForSelection
 } from './vehicles-db.js';
 import { getActiveCustomer, validateCoupon } from './customer-service.js';
+import { initGoogleTracking, trackEcommerceEvent, calculateShippingCharge } from './tracking.js';
 
 // Application State
 let products = [];
@@ -693,6 +694,11 @@ window.addToCart = function(productId) {
   updateCartUI();
   openCartDrawer();
   trackTelemetry('cart_add');
+  trackEcommerceEvent('add_to_cart', {
+    currency: 'INR',
+    value: product.price,
+    items: [{ item_id: product.id, item_name: product.name, price: product.price, quantity: 1 }]
+  });
   return true;
 };
 
@@ -797,10 +803,17 @@ function updateCartUI() {
     discountRow.style.display = 'none';
   }
 
-  const finalTotal = Math.max(0, subtotal - discountAmt);
+  const afterDiscount = Math.max(0, subtotal - discountAmt);
+  const shippingAmt = calculateShippingCharge(afterDiscount);
+  const finalTotal = afterDiscount + shippingAmt;
   // GST (18% included)
   const gstAmount = Math.round((finalTotal * 18) / 118);
   cartSubtotal.textContent = `₹${subtotal.toLocaleString('en-IN')}`;
+  const shipEl = document.getElementById('cartShipping');
+  if (shipEl) {
+    shipEl.textContent = shippingAmt === 0 ? 'FREE' : `₹${shippingAmt}`;
+    shipEl.style.color = shippingAmt === 0 ? 'var(--accent-green)' : 'var(--text-heading)';
+  }
   cartTax.textContent = `₹${gstAmount.toLocaleString('en-IN')}`;
   cartGrandTotal.textContent = `₹${finalTotal.toLocaleString('en-IN')}`;
 }
@@ -825,8 +838,11 @@ function openCheckoutModal() {
 
   const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
   const discountAmt = activeCoupon ? activeCoupon.discount : 0;
-  const grandTotal = Math.max(0, subtotal - discountAmt);
+  const afterDiscount = Math.max(0, subtotal - discountAmt);
+  const shippingAmt = calculateShippingCharge(afterDiscount);
+  const grandTotal = afterDiscount + shippingAmt;
   upiPayableAmount.textContent = `₹${grandTotal.toLocaleString('en-IN')}`;
+  trackEcommerceEvent('begin_checkout', { currency: 'INR', value: grandTotal });
 
   // Pre-fill logged-in customer details & saved addresses
   const activeUser = getActiveCustomer();
@@ -899,7 +915,9 @@ function handleOrderPlacement() {
   const orderId = '#XP-' + Math.floor(100000 + Math.random() * 900000);
   const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
   const discountAmt = activeCoupon ? activeCoupon.discount : 0;
-  const grandTotal = Math.max(0, subtotal - discountAmt);
+  const afterDiscount = Math.max(0, subtotal - discountAmt);
+  const shippingAmt = calculateShippingCharge(afterDiscount);
+  const grandTotal = afterDiscount + shippingAmt;
   const activeUser = getActiveCustomer();
   const vehicleText = activeVehicle ? `${activeVehicle.brand} ${activeVehicle.model} (${activeVehicle.plate || activeVehicle.year})` : 'Standard Customer Vehicle';
 
@@ -948,10 +966,14 @@ ${itemsText}
     customerId: activeUser ? activeUser.id : null,
     customerName: name,
     phone: cleanPhone,
+    address,
+    city,
+    pincode,
     vehicle: vehicleText,
     items: [...cart],
     subtotal: subtotal,
     discount: discountAmt,
+    shipping: shippingAmt,
     couponCode: activeCoupon ? activeCoupon.code : null,
     total: grandTotal,
     status: 'Confirmed',
@@ -960,6 +982,12 @@ ${itemsText}
     timestamp: Date.now()
   };
   saveOrder(newOrder);
+  trackEcommerceEvent('purchase', {
+    transaction_id: orderId,
+    currency: 'INR',
+    value: grandTotal,
+    shipping: shippingAmt
+  });
   activeCoupon = null;
 
   // Clear cart
@@ -1194,6 +1222,7 @@ function setupEventListeners() {
 function init() {
   initTheme();
   applySiteCmsConfig();
+  initGoogleTracking();
   loadData();
   initSmartVehicleSelector();
   renderCategories();

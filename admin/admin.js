@@ -4,6 +4,7 @@
    ========================================================================== */
 
 import { INITIAL_PRODUCTS, INITIAL_BRANDS, CATEGORIES } from '../js/data.js';
+import { buildShiprocketOrderPayload } from '../js/tracking.js';
 
 // Default Master Password Hash for "XeroParts@2026"
 const DEFAULT_PASS_HASH = "d440aad52ddbc6d945490f2bdfb39dcc72e66f6fdd78dc9ea1ae9297bfa506ba";
@@ -735,6 +736,9 @@ function renderAdminOrders() {
             <button class="action-btn" style="padding: 5px 8px; font-size: 0.76rem;" onclick="window.setOrderTracking('${o.id}')" title="Add Courier & AWB">
               <i class="fa-solid fa-barcode"></i> AWB
             </button>
+            <button class="action-btn" style="padding: 5px 8px; font-size: 0.76rem;" onclick="window.exportShiprocketJson('${o.id}')" title="Export Shiprocket Order JSON">
+              <i class="fa-solid fa-box"></i>
+            </button>
             <a href="${waUpdateUrl}" target="_blank" class="action-btn" style="padding: 5px 8px; font-size: 0.76rem; background: #16a34a; color: #fff; border: none;" title="Send WhatsApp Status Update">
               <i class="fa-brands fa-whatsapp"></i>
             </a>
@@ -770,6 +774,22 @@ window.setOrderTracking = function(orderId) {
   }
   saveOrdersList(orders);
   renderAdminOrders();
+};
+
+window.exportShiprocketJson = function(orderId) {
+  const orders = getOrdersList();
+  const o = orders.find(x => x.id === orderId);
+  if (!o) return;
+  const payload = buildShiprocketOrderPayload(o);
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `shiprocket_${o.id.replace('#', '')}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
 };
 
 function renderAdminAnalytics() {
@@ -891,6 +911,9 @@ function loadCmsSettings() {
   setVal('cmsEmail', cfg.email || 'support@xeroparts.com');
   setVal('cmsInstagram', cfg.instagram || '');
   setVal('cmsYoutube', cfg.youtube || '');
+  setVal('cmsGa4Id', cfg.ga4Id || '');
+  setVal('cmsGtmId', cfg.gtmId || '');
+  setVal('cmsGoogleAdsId', cfg.googleAdsId || '');
 }
 
 function downloadCsv(filename, rows) {
@@ -974,7 +997,10 @@ function init() {
       whatsapp: document.getElementById('cmsWhatsapp').value.trim(),
       email: document.getElementById('cmsEmail').value.trim(),
       instagram: document.getElementById('cmsInstagram').value.trim(),
-      youtube: document.getElementById('cmsYoutube').value.trim()
+      youtube: document.getElementById('cmsYoutube').value.trim(),
+      ga4Id: document.getElementById('cmsGa4Id').value.trim(),
+      gtmId: document.getElementById('cmsGtmId').value.trim(),
+      googleAdsId: document.getElementById('cmsGoogleAdsId').value.trim()
     };
     localStorage.setItem(STORAGE_SITE_CONFIG, JSON.stringify(cfg));
     alert('Website CMS settings saved! Live storefront will reflect these updates immediately.');
