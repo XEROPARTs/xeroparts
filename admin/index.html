@@ -347,6 +347,9 @@
         <button class="admin-nav-tab" data-view="viewCms">
           <i class="fa-solid fa-sliders"></i> Website CMS
         </button>
+        <button class="admin-nav-tab" data-view="viewLogos">
+          <i class="fa-solid fa-images"></i> Logo Strips
+        </button>
         <button class="admin-nav-tab" data-view="viewPages">
           <i class="fa-solid fa-file-circle-plus"></i> Pages
         </button>
@@ -666,6 +669,44 @@
             <button type="button" id="cmsResetBtn" class="action-btn">Reset to Defaults</button>
           </div>
         </form>
+      </div>
+    </div>
+
+    <!-- ================= VIEW 1F: SCROLLING LOGO STRIPS MANAGER ================= -->
+    <div id="viewLogos" class="admin-view-panel" style="display: none;">
+      <div class="section-bar">
+        <div>
+          <h2 style="font-size: 1.4rem; font-weight: 800; color: var(--text-heading);">
+            <i class="fa-solid fa-images text-orange"></i> Scrolling Logo Sections Manager
+          </h2>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">
+            Add, upload, reorder, activate/deactivate, or remove Spare Parts Manufacturer logos and Indian Car Brand logos.
+          </p>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <select id="logoStripTypeSelect" class="sort-select" style="padding: 8px 12px;">
+            <option value="parts">Spare Parts Manufacturers Strip</option>
+            <option value="cars">Indian Car Brands Strip</option>
+          </select>
+          <button id="openAddLogoModalBtn" class="action-btn" style="background: var(--primary); color: #fff;">
+            <i class="fa-solid fa-plus"></i> Add Manufacturer Logo
+          </button>
+        </div>
+      </div>
+
+      <div class="admin-table-container">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>Logo Preview &amp; Name</th>
+              <th>Page Link / Tagline</th>
+              <th>Status</th>
+              <th style="text-align: right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminLogosTbody"></tbody>
+        </table>
       </div>
     </div>
 
@@ -1007,6 +1048,54 @@
           <button type="submit" class="btn-checkout" style="width: 100%; justify-content: center; margin-top: 14px;">
             <i class="fa-solid fa-floppy-disk"></i> Publish Dynamic Page
           </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: ADD / EDIT LOGO ================= -->
+  <div id="logoModal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 560px;">
+      <div class="modal-header">
+        <div class="modal-title" id="logoModalTitle"><i class="fa-solid fa-image text-orange"></i> Add / Edit Manufacturer Logo</div>
+        <button id="closeLogoModalBtn" class="close-drawer-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <form id="logoForm">
+          <input type="hidden" id="editLogoId">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Manufacturer / Brand Name *</label>
+              <input type="text" id="logoNameInput" class="form-input" placeholder="e.g. Bosch" required>
+            </div>
+            <div class="form-group">
+              <label>Display Order *</label>
+              <input type="number" id="logoOrderInput" class="form-input" value="1" min="1" required>
+            </div>
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label>Upload Logo Image (PNG/SVG/WebP)</label>
+              <input type="file" id="logoFileInput" class="form-input" accept="image/*">
+            </div>
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label>Or Logo Image URL</label>
+              <input type="url" id="logoUrlInput" class="form-input" placeholder="https://...">
+            </div>
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label>Manufacturer Page Link</label>
+              <input type="text" id="logoLinkInput" class="form-input" placeholder="manufacturer.html?name=Bosch">
+            </div>
+            <div class="form-group">
+              <label>Tagline / Subtitle</label>
+              <input type="text" id="logoTaglineInput" class="form-input" placeholder="e.g. Braking &amp; Sensors">
+            </div>
+            <div class="form-group" style="justify-content: center;">
+              <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-top: 18px;">
+                <input type="checkbox" id="logoActiveCheckbox" checked style="width:18px; height:18px; accent-color:var(--primary);">
+                Active (Visible on Storefront)
+              </label>
+            </div>
+          </div>
+          <button type="submit" class="btn-checkout" style="margin-top: 12px;"><i class="fa-solid fa-check"></i> Save Logo Entry</button>
         </form>
       </div>
     </div>

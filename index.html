@@ -31,10 +31,16 @@
   <link rel="shortcut icon" href="favicon.ico">
   <link rel="apple-touch-icon" href="assets/images/favicon.png">
   
-  <!-- FontAwesome & Google Fonts -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Performance Preconnects & LCP Preload -->
+  <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="image" href="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1600&q=80" fetchpriority="high">
+
+  <!-- Non-blocking FontAwesome & Google Fonts -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   
   <!-- Custom Stylesheet -->
@@ -61,7 +67,7 @@
     <div class="container header-inner">
       <!-- Brand Logo with Official Xeroparts Artwork -->
       <a href="#" class="brand-logo" id="homeLogo" title="XeroParts - Fast • Reliable • Genuine">
-        <img src="assets/images/logo.png" alt="Xeroparts" class="main-brand-logo-img">
+        <img src="assets/images/logo.png" alt="Xeroparts" width="180" height="48" class="main-brand-logo-img" decoding="async">
       </a>
 
       <!-- Flipkart-Style Global Search -->
@@ -77,61 +83,6 @@
 
       <!-- Action Buttons -->
       <div class="header-actions">
-        <!-- Live Theme Switcher Dropdown -->
-        <div class="theme-switcher-wrapper">
-          <button id="themeToggleBtn" class="action-btn theme-btn" type="button" title="Change Website Theme">
-            <i class="fa-solid fa-palette"></i>
-            <span id="currentThemeLabel">Theme</span>
-            <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem; opacity: 0.7;"></i>
-          </button>
-          <div id="themeDropdownMenu" class="theme-dropdown-menu">
-            <div class="theme-dropdown-header">
-              <span>Choose Theme</span>
-              <span style="font-size: 0.68rem; text-transform: none; opacity: 0.7;">Instant Live Preview</span>
-            </div>
-            <div class="theme-option active" data-theme="light">
-              <div class="theme-swatch" style="background: linear-gradient(135deg, #ffffff, #307fe2); border: 2px solid #307fe2;"></div>
-              <div class="theme-info">
-                <div class="theme-name">Clean White (Official)</div>
-                <div class="theme-desc">High Contrast Logo & Parts</div>
-              </div>
-              <i class="fa-solid fa-check theme-check"></i>
-            </div>
-            <div class="theme-option" data-theme="xeroblue">
-              <div class="theme-swatch" style="background: linear-gradient(135deg, #0a0a5f, #307fe2); border: 2px solid #307fe2;"></div>
-              <div class="theme-info">
-                <div class="theme-name">Midnight Navy (Dark)</div>
-                <div class="theme-desc">Precision Navy Dark Mode</div>
-              </div>
-              <i class="fa-solid fa-check theme-check"></i>
-            </div>
-            <div class="theme-option" data-theme="f1-crimson">
-              <div class="theme-swatch" style="background: linear-gradient(135deg, #e50914, #0a0a0d); border: 2px solid #e50914;"></div>
-              <div class="theme-info">
-                <div class="theme-name">F1 Racing Crimson</div>
-                <div class="theme-desc">Ferrari / Brembo Carbon Dark</div>
-              </div>
-              <i class="fa-solid fa-check theme-check"></i>
-            </div>
-            <div class="theme-option" data-theme="orange">
-              <div class="theme-swatch" style="background: linear-gradient(135deg, #ff5722, #0b0f19); border: 2px solid #ff5722;"></div>
-              <div class="theme-info">
-                <div class="theme-name">Neon Racing Orange</div>
-                <div class="theme-desc">Titanium Obsidian Classic</div>
-              </div>
-              <i class="fa-solid fa-check theme-check"></i>
-            </div>
-            <div class="theme-option" data-theme="gold">
-              <div class="theme-swatch" style="background: linear-gradient(135deg, #eab308, #0a0b0e); border: 2px solid #eab308;"></div>
-              <div class="theme-info">
-                <div class="theme-name">Luxury Royal Gold</div>
-                <div class="theme-desc">German Salon / Porsche Dark</div>
-              </div>
-              <i class="fa-solid fa-check theme-check"></i>
-            </div>
-          </div>
-        </div>
-
         <!-- Customer Account / Garage Button -->
         <a href="account.html" id="accountHeaderBtn" class="action-btn" title="Login, Saved Vehicles & Order History">
           <i class="fa-regular fa-user"></i>
@@ -298,16 +249,36 @@
       </div>
     </section>
 
-    <!-- BRANDS LOGO GRID -->
-    <section class="brands-section">
+    <!-- 1. SPARE PARTS MANUFACTURERS (AUTOMATIC SCROLLING MARQUEE) -->
+    <section id="partsMakersSection" class="marquee-section">
       <div class="container">
         <div class="section-title-wrap">
-          <h2 class="section-heading"><i class="fa-solid fa-layer-group"></i> Shop By <span>Automobile Brand</span></h2>
-          <span style="font-size: 0.85rem; color: #94a3b8;">Click to filter brand parts</span>
+          <h2 class="section-heading"><i class="fa-solid fa-industry"></i> Spare Parts <span>Manufacturers</span></h2>
+          <span style="font-size: 0.85rem; color: var(--text-muted);">Hover to pause • Click any brand to view catalog</span>
         </div>
-        <div id="brandsGrid" class="brands-grid">
-          <!-- Dynamically populated brands -->
+      </div>
+      <div class="marquee-viewport" aria-label="Spare parts manufacturers">
+        <div id="partsMakersTrack" class="marquee-track">
+          <!-- Dynamically populated infinite track -->
         </div>
+      </div>
+    </section>
+
+    <!-- 2. INDIAN CAR MANUFACTURERS (SCROLLING LOGO STRIP + MODEL/YEAR EXPLORER) -->
+    <section id="carBrandsSection" class="brands-section">
+      <div class="container">
+        <div class="section-title-wrap">
+          <h2 class="section-heading"><i class="fa-solid fa-layer-group"></i> Indian Car <span>Manufacturers</span></h2>
+          <span style="font-size: 0.85rem; color: var(--text-muted);">Select a car brand to view models &amp; manufacturing years</span>
+        </div>
+      </div>
+      <div class="marquee-viewport" aria-label="Indian car manufacturers">
+        <div id="carBrandsTrack" class="marquee-track marquee-track-slow">
+          <!-- Dynamically populated infinite track -->
+        </div>
+      </div>
+      <div class="container">
+        <div id="carBrandModelsPanel" class="car-models-explorer" style="display: none;"></div>
       </div>
     </section>
 

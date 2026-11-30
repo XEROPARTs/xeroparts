@@ -31,8 +31,7 @@ const OWNER_WHATSAPP_NUMBER = '919711120134';
 const FALLBACK_IMG = 'https://images.unsplash.com/photo-1486006920555-c77dce18193b?auto=format&fit=crop&w=600&q=80';
 
 function applyTheme() {
-  const t = localStorage.getItem(STORAGE_THEME) || 'light';
-  document.documentElement.setAttribute('data-theme', t);
+  document.documentElement.setAttribute('data-theme', 'light');
 }
 
 function getProducts() {

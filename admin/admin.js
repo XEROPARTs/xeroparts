@@ -5,6 +5,7 @@
 
 import { INITIAL_PRODUCTS, INITIAL_BRANDS, CATEGORIES } from '../js/data.js';
 import { buildShiprocketOrderPayload, escapeHtml } from '../js/tracking.js';
+import { getPartsMakers, savePartsMakers, getCarBrandsStrip, saveCarBrandsStrip } from '../js/manufacturers.js';
 
 // Default Master Password Hash for "XeroParts@2026"
 const DEFAULT_PASS_HASH = "d440aad52ddbc6d945490f2bdfb39dcc72e66f6fdd78dc9ea1ae9297bfa506ba";
@@ -101,6 +102,7 @@ const viewPanels = {
   viewAnalytics: document.getElementById('viewAnalytics'),
   viewCustomers: document.getElementById('viewCustomers'),
   viewCms: document.getElementById('viewCms'),
+  viewLogos: document.getElementById('viewLogos'),
   viewPages: document.getElementById('viewPages'),
   viewSync: document.getElementById('viewSync'),
   viewSecurity: document.getElementById('viewSecurity')
@@ -950,6 +952,159 @@ function renderAll() {
   renderAdminAnalytics();
   renderAdminCustomers();
   loadCmsSettings();
+  renderAdminLogos();
+}
+
+// ================= LOGO STRIPS MANAGER =================
+let uploadedLogoDataUrl = '';
+
+function getLogoListByType() {
+  const type = document.getElementById('logoStripTypeSelect')?.value || 'parts';
+  return type === 'cars' ? getCarBrandsStrip() : getPartsMakers();
+}
+
+function saveLogoListByType(list) {
+  const type = document.getElementById('logoStripTypeSelect')?.value || 'parts';
+  if (type === 'cars') saveCarBrandsStrip(list);
+  else savePartsMakers(list);
+}
+
+function renderAdminLogos() {
+  const tbody = document.getElementById('adminLogosTbody');
+  if (!tbody) return;
+  const list = getLogoListByType();
+
+  tbody.innerHTML = list.map((item, idx) => `
+    <tr>
+      <td><strong>#${item.order || idx + 1}</strong></td>
+      <td>
+        <div style="display:flex; align-items:center; gap:10px;">
+          ${item.logoUrl
+            ? `<img src="${escapeHtml(item.logoUrl)}" alt="${escapeHtml(item.name)}" style="height:32px; max-width:72px; object-fit:contain; background:#fff; padding:2px; border-radius:4px; border:1px solid var(--border-color);">`
+            : `<span style="font-weight:800; color:var(--primary); font-size:0.85rem; padding:4px 8px; background:var(--bg-primary); border-radius:4px; border:1px solid var(--border-color);">${escapeHtml(item.badge || item.name)}</span>`}
+          <strong style="color:var(--text-heading);">${escapeHtml(item.name)}</strong>
+        </div>
+      </td>
+      <td>
+        <div style="font-family:monospace; font-size:0.78rem; color:var(--primary);">${escapeHtml(item.link || 'Auto Model Explorer')}</div>
+        <div style="font-size:0.74rem; color:var(--text-muted);">${escapeHtml(item.tagline || '')}</div>
+      </td>
+      <td>
+        <button class="badge ${item.active !== false ? 'badge-green' : 'badge-red'}" style="cursor:pointer; border:none;" onclick="window.toggleLogoActive('${item.id}')">
+          ${item.active !== false ? 'Active' : 'Inactive'}
+        </button>
+      </td>
+      <td style="text-align:right;">
+        <div style="display:inline-flex; gap:6px;">
+          <button class="action-btn" style="padding:4px 8px; font-size:0.76rem;" onclick="window.openEditLogo('${item.id}')"><i class="fa-solid fa-pen-to-square"></i></button>
+          <button class="action-btn" style="padding:4px 8px; font-size:0.76rem; color:#ef4444;" onclick="window.deleteLogoItem('${item.id}')"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function initLogoManager() {
+  const modal = document.getElementById('logoModal');
+  const form = document.getElementById('logoForm');
+  const fileIn = document.getElementById('logoFileInput');
+  const urlIn = document.getElementById('logoUrlInput');
+
+  document.getElementById('logoStripTypeSelect')?.addEventListener('change', renderAdminLogos);
+
+  fileIn?.addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      uploadedLogoDataUrl = reader.result;
+      if (urlIn) urlIn.value = '';
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById('openAddLogoModalBtn')?.addEventListener('click', () => {
+    form?.reset();
+    uploadedLogoDataUrl = '';
+    document.getElementById('editLogoId').value = '';
+    document.getElementById('logoOrderInput').value = getLogoListByType().length + 1;
+    document.getElementById('logoActiveCheckbox').checked = true;
+    modal?.classList.add('open');
+  });
+
+  document.getElementById('closeLogoModalBtn')?.addEventListener('click', () => modal?.classList.remove('open'));
+
+  window.toggleLogoActive = function(id) {
+    const list = getLogoListByType();
+    const item = list.find(x => x.id === id);
+    if (!item) return;
+    item.active = (item.active === false);
+    saveLogoListByType(list);
+    renderAdminLogos();
+  };
+
+  window.openEditLogo = function(id) {
+    const item = getLogoListByType().find(x => x.id === id);
+    if (!item) return;
+    uploadedLogoDataUrl = item.logoUrl && item.logoUrl.startsWith('data:') ? item.logoUrl : '';
+    document.getElementById('editLogoId').value = item.id;
+    document.getElementById('logoNameInput').value = item.name || '';
+    document.getElementById('logoOrderInput').value = item.order || 1;
+    urlIn.value = item.logoUrl && !item.logoUrl.startsWith('data:') ? item.logoUrl : '';
+    document.getElementById('logoLinkInput').value = item.link || '';
+    document.getElementById('logoTaglineInput').value = item.tagline || '';
+    document.getElementById('logoActiveCheckbox').checked = (item.active !== false);
+    modal?.classList.add('open');
+  };
+
+  window.deleteLogoItem = function(id) {
+    if (!confirm('Remove this manufacturer logo from the storefront strip?')) return;
+    const list = getLogoListByType().filter(x => x.id !== id);
+    saveLogoListByType(list);
+    renderAdminLogos();
+  };
+
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const editId = document.getElementById('editLogoId').value;
+    const name = document.getElementById('logoNameInput').value.trim();
+    const order = parseInt(document.getElementById('logoOrderInput').value, 10) || 1;
+    const urlVal = urlIn.value.trim();
+    const finalLogo = uploadedLogoDataUrl || urlVal;
+    const linkVal = document.getElementById('logoLinkInput').value.trim();
+    const taglineVal = document.getElementById('logoTaglineInput').value.trim();
+    const activeVal = document.getElementById('logoActiveCheckbox').checked;
+
+    const list = getLogoListByType();
+    if (editId) {
+      const idx = list.findIndex(x => x.id === editId);
+      if (idx !== -1) {
+        list[idx] = {
+          ...list[idx],
+          name,
+          order,
+          logoUrl: finalLogo || list[idx].logoUrl || '',
+          link: linkVal,
+          tagline: taglineVal,
+          active: activeVal
+        };
+      }
+    } else {
+      list.push({
+        id: 'logo_' + Date.now(),
+        name,
+        slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+        order,
+        logoUrl: finalLogo,
+        link: linkVal || `manufacturer.html?name=${encodeURIComponent(name)}`,
+        tagline: taglineVal,
+        active: activeVal
+      });
+    }
+    saveLogoListByType(list);
+    modal?.classList.remove('open');
+    renderAdminLogos();
+  });
 }
 
 function populateAdminCategorySelects() {
@@ -1011,6 +1166,9 @@ function init() {
     loadCmsSettings();
     alert('Website CMS settings reset to defaults.');
   });
+
+  // Logo Strips Manager
+  initLogoManager();
 
   if (checkAuth()) {
     loadData();

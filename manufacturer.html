@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title id="mfgDocTitle">Parts Manufacturer | XeroParts India</title>
+  <meta id="mfgMetaDesc" name="description" content="Explore genuine OEM & OES spare parts by verified automotive manufacturers at XeroParts India.">
+
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+  <link rel="shortcut icon" href="favicon.ico">
+  <link rel="apple-touch-icon" href="assets/images/favicon.png">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- TOP NOTICE BAR -->
+  <div class="top-notice-bar">
+    <div class="container top-notice-content">
+      <div>
+        <span class="speed-banner-tag"><span class="speed-stripes">//////</span> FAST &bull; RELIABLE &bull; GENUINE</span> Pan-India Express Delivery in 48-72 Hours
+      </div>
+      <div class="top-notice-links">
+        <a href="https://wa.me/919711120134" target="_blank" style="color: #22c55e; font-weight: 700;"><i class="fa-brands fa-whatsapp"></i> Support: +91 97111 20134</a>
+        <a href="index.html"><i class="fa-solid fa-store"></i> All Auto Parts</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="main-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-logo" title="XeroParts Home">
+        <img src="assets/images/logo.png" alt="Xeroparts" class="main-brand-logo-img">
+      </a>
+      <div class="header-actions">
+        <a href="index.html" class="action-btn"><i class="fa-solid fa-arrow-left"></i> <span>Back to Store</span></a>
+        <a href="account.html" class="action-btn"><i class="fa-regular fa-user"></i> <span>Account</span></a>
+        <a href="index.html?openCart=1" class="action-btn"><i class="fa-solid fa-cart-shopping"></i> <span>Cart</span></a>
+      </div>
+    </div>
+  </header>
+
+  <!-- MANUFACTURER HERO -->
+  <section class="hero-banner" style="padding: 42px 0 36px;">
+    <div class="container">
+      <div id="mfgHeroCard" class="mfg-hero-box">
+        <!-- Populated by js/manufacturer.js -->
+      </div>
+    </div>
+  </section>
+
+  <!-- MANUFACTURER CATALOG & FILTERS -->
+  <main class="container" style="padding: 32px 20px 60px;">
+    <div class="mfg-meta-summary" id="mfgMetaSummary"></div>
+
+    <div class="products-top-bar" style="margin-top: 20px;">
+      <div class="parts-count-text">
+        Showing <strong id="mfgCountNum">0</strong> verified parts
+      </div>
+      <div class="products-top-controls">
+        <input type="text" id="mfgSearchInput" class="form-input" placeholder="Search part or OEM..." style="padding: 6px 12px; font-size: 0.85rem; min-width: 190px;">
+        <select id="mfgCatFilter" class="sort-select"><option value="all">All Categories</option></select>
+        <select id="mfgCarFilter" class="sort-select"><option value="all">All Car Brands</option></select>
+      </div>
+    </div>
+
+    <div id="mfgProductsGrid" class="products-grid"></div>
+  </main>
+
+  <footer class="main-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <div>© 2026 XeroParts Technologies India. All Rights Reserved.</div>
+        <div><a href="index.html" style="color: var(--primary);">Return to Storefront</a></div>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="js/manufacturer.js"></script>
+</body>
+</html>

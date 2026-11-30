@@ -12,6 +12,7 @@ import {
 } from './vehicles-db.js';
 import { getActiveCustomer, validateCoupon } from './customer-service.js';
 import { initGoogleTracking, trackEcommerceEvent, calculateShippingCharge, escapeHtml } from './tracking.js';
+import { getPartsMakers, getCarBrandsStrip } from './manufacturers.js';
 
 // Application State
 let products = [];
@@ -31,7 +32,6 @@ const STORAGE_PRODUCTS = 'xeroparts_products_v1';
 const STORAGE_CART = 'xeroparts_cart_v1';
 const STORAGE_WISHLIST = 'xeroparts_wishlist_v1';
 const STORAGE_ORDERS = 'xeroparts_orders_v1';
-const STORAGE_THEME = 'xeroparts_theme_v1';
 const STORAGE_ANALYTICS = 'xeroparts_analytics_v1';
 const STORAGE_SITE_CONFIG = 'xeroparts_site_config_v1';
 
@@ -63,62 +63,8 @@ function applySiteCmsConfig() {
   } catch (e) { /* ignore */ }
 }
 
-const THEME_NAMES = {
-  'light': 'Clean White (Official)',
-  'xeroblue': 'Midnight Navy',
-  'f1-crimson': 'F1 Crimson',
-  'orange': 'Neon Orange',
-  'gold': 'Royal Gold'
-};
-
-function initTheme() {
-  const savedTheme = localStorage.getItem(STORAGE_THEME) || 'light';
-  applyTheme(savedTheme);
-
-  const themeToggleBtn = document.getElementById('themeToggleBtn');
-  const themeDropdownMenu = document.getElementById('themeDropdownMenu');
-  const themeOptions = document.querySelectorAll('.theme-option');
-
-  if (themeToggleBtn && themeDropdownMenu) {
-    themeToggleBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      themeDropdownMenu.classList.toggle('show');
-    });
-
-    document.addEventListener('click', (e) => {
-      if (!themeDropdownMenu.contains(e.target) && !themeToggleBtn.contains(e.target)) {
-        themeDropdownMenu.classList.remove('show');
-      }
-    });
-
-    themeOptions.forEach(opt => {
-      opt.addEventListener('click', () => {
-        const selected = opt.dataset.theme;
-        applyTheme(selected);
-        themeDropdownMenu.classList.remove('show');
-      });
-    });
-  }
-}
-
-function applyTheme(themeId) {
-  document.documentElement.setAttribute('data-theme', themeId);
-  localStorage.setItem(STORAGE_THEME, themeId);
-
-  const currentThemeLabel = document.getElementById('currentThemeLabel');
-  if (currentThemeLabel) {
-    currentThemeLabel.textContent = THEME_NAMES[themeId] || 'Theme';
-  }
-
-  // Update active mark on options
-  document.querySelectorAll('.theme-option').forEach(opt => {
-    if (opt.dataset.theme === themeId) {
-      opt.classList.add('active');
-    } else {
-      opt.classList.remove('active');
-    }
-  });
-}
+// Consistent Official XeroParts Brand Theme
+document.documentElement.setAttribute('data-theme', 'light');
 
 // Owner WhatsApp Number for receiving order notifications
 const OWNER_WHATSAPP_NUMBER = '919711120134';
@@ -204,7 +150,6 @@ const productsGrid = document.getElementById('productsGrid');
 const productCountNum = document.getElementById('productCountNum');
 const categoryListUl = document.getElementById('categoryListUl');
 const sidebarCategoryFilter = document.getElementById('sidebarCategoryFilter');
-const brandsGrid = document.getElementById('brandsGrid');
 const globalSearchInput = document.getElementById('globalSearchInput');
 const searchCategorySelect = document.getElementById('searchCategorySelect');
 const searchSubmitBtn = document.getElementById('searchSubmitBtn');
@@ -468,21 +413,117 @@ function renderSubcategoryBar() {
   }
 }
 
-function renderBrands() {
-  brandsGrid.innerHTML = brands.map(b => `
-    <div class="brand-card ${activeBrand === b.name ? 'active' : ''}" data-brand="${b.name}">
-      <div class="brand-emoji">${b.logo}</div>
-      <div class="brand-name">${b.name}</div>
-      <div class="models-count">${b.popularModels.slice(0, 2).join(', ')}...</div>
-    </div>
-  `).join('');
+function renderPartsMakersMarquee() {
+  const track = document.getElementById('partsMakersTrack');
+  if (!track) return;
+  const activeMakers = getPartsMakers().filter(m => m.active !== false);
+  if (activeMakers.length === 0) {
+    document.getElementById('partsMakersSection').style.display = 'none';
+    return;
+  }
 
-  document.querySelectorAll('.brand-card').forEach(card => {
+  const renderCard = (m) => {
+    const href = m.link || `manufacturer.html?name=${encodeURIComponent(m.name)}`;
+    const visual = m.logoUrl
+      ? `<img src="${escapeHtml(m.logoUrl)}" alt="${escapeHtml(m.name)}" loading="lazy" decoding="async">`
+      : `<span class="maker-wordmark">${escapeHtml(m.name)}</span>`;
+    return `
+      <a href="${escapeHtml(href)}" class="marquee-logo-card" title="View ${escapeHtml(m.name)} spare parts">
+        <div class="marquee-logo-visual">${visual}</div>
+        <span class="marquee-logo-sub">${escapeHtml(m.tagline || 'Verified OE Parts')}</span>
+      </a>
+    `;
+  };
+
+  // Duplicate list twice for seamless infinite right-to-left loop with zero gaps
+  const itemsHtml = activeMakers.map(renderCard).join('');
+  track.innerHTML = itemsHtml + itemsHtml;
+}
+
+function renderBrands() {
+  const track = document.getElementById('carBrandsTrack');
+  if (!track) return;
+  const activeCarBrands = getCarBrandsStrip().filter(b => b.active !== false);
+
+  const renderCarCard = (b) => {
+    const models = getModelsForBrand(b.name);
+    const visual = b.logoUrl
+      ? `<img src="${escapeHtml(b.logoUrl)}" alt="${escapeHtml(b.name)}" loading="lazy" decoding="async">`
+      : `<span class="car-brand-monogram">${escapeHtml(b.badge || b.name.slice(0, 3).toUpperCase())}</span>`;
+    return `
+      <button type="button" class="marquee-logo-card car-brand-item ${activeBrand === b.name ? 'active' : ''}" data-brand="${escapeHtml(b.name)}">
+        <div class="marquee-logo-visual">${visual}</div>
+        <span class="marquee-logo-name">${escapeHtml(b.name)}</span>
+        <span class="marquee-logo-sub">${models.length ? `${models.length} Models (2006–2026)` : 'View Parts'}</span>
+      </button>
+    `;
+  };
+
+  const itemsHtml = activeCarBrands.map(renderCarCard).join('');
+  track.innerHTML = itemsHtml + itemsHtml;
+
+  track.querySelectorAll('.car-brand-item').forEach(card => {
     card.addEventListener('click', () => {
       const bName = card.dataset.brand;
       activeBrand = (activeBrand === bName) ? null : bName;
       renderBrands();
+      renderCarBrandModelsPanel(activeBrand);
       renderProducts();
+    });
+  });
+}
+
+function renderCarBrandModelsPanel(brandName) {
+  const panel = document.getElementById('carBrandModelsPanel');
+  if (!panel) return;
+  if (!brandName) {
+    panel.style.display = 'none';
+    panel.innerHTML = '';
+    return;
+  }
+
+  const models = getModelsForBrand(brandName);
+  if (models.length === 0) {
+    panel.style.display = 'none';
+    return;
+  }
+
+  panel.style.display = 'block';
+  panel.innerHTML = `
+    <div class="car-models-header">
+      <div>
+        <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-heading);">
+          <i class="fa-solid fa-car text-orange"></i> ${escapeHtml(brandName)} — Verified Models &amp; Years
+        </h3>
+        <p style="font-size: 0.8rem; color: var(--text-muted);">Click a model to filter compatible spare parts</p>
+      </div>
+      <button type="button" id="closeCarModelsPanelBtn" class="clear-car-btn">
+        <i class="fa-solid fa-xmark"></i> Show All Brands
+      </button>
+    </div>
+    <div class="car-models-chips-grid">
+      ${models.map(m => `
+        <button type="button" class="car-model-chip" data-model="${escapeHtml(m.name)}" data-year="${m.years[1]}">
+          <strong>${escapeHtml(m.name)}</strong>
+          <span>${m.years[0]} – ${m.years[1]}</span>
+        </button>
+      `).join('')}
+    </div>
+  `;
+
+  document.getElementById('closeCarModelsPanelBtn')?.addEventListener('click', () => {
+    activeBrand = null;
+    renderBrands();
+    renderCarBrandModelsPanel(null);
+    renderProducts();
+  });
+
+  panel.querySelectorAll('.car-model-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const mName = chip.dataset.model;
+      const mYear = parseInt(chip.dataset.year, 10);
+      setVehicleFilter({ brand: brandName, model: mName, year: mYear, fuel: null, engine: null });
+      document.getElementById('productsGrid')?.scrollIntoView({ behavior: 'smooth' });
     });
   });
 }
@@ -601,7 +642,7 @@ function renderProducts() {
       <div class="product-card">
         <div class="product-image-wrap">
           <a href="product.html?id=${encodeURIComponent(p.id)}" style="display:block; width:100%; height:100%;">
-            <img src="${p.image || fallbackImg}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src='${fallbackImg}';">
+            <img src="${p.image || fallbackImg}" alt="${escapeHtml(p.name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${fallbackImg}';">
           </a>
           <div class="product-badge-float">
             <span class="badge badge-orange">${p.badge || 'Verified OEM'}</span>
@@ -1220,12 +1261,12 @@ function setupEventListeners() {
 
 // Bootstrap Application
 function init() {
-  initTheme();
   applySiteCmsConfig();
   initGoogleTracking();
   loadData();
   initSmartVehicleSelector();
   renderCategories();
+  renderPartsMakersMarquee();
   renderBrands();
   renderProducts();
   updateCartUI();
