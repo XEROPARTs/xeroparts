@@ -4,7 +4,7 @@
    ========================================================================== */
 
 import { INITIAL_PRODUCTS, INITIAL_BRANDS, CATEGORIES } from '../js/data.js';
-import { buildShiprocketOrderPayload } from '../js/tracking.js';
+import { buildShiprocketOrderPayload, escapeHtml } from '../js/tracking.js';
 
 // Default Master Password Hash for "XeroParts@2026"
 const DEFAULT_PASS_HASH = "d440aad52ddbc6d945490f2bdfb39dcc72e66f6fdd78dc9ea1ae9297bfa506ba";
@@ -710,12 +710,12 @@ function renderAdminOrders() {
           <div style="font-size: 0.74rem; color: var(--text-muted);">${new Date(o.timestamp).toLocaleString('en-IN')}</div>
         </td>
         <td>
-          <div style="font-weight: 700; color: var(--text-heading);">${o.customerName}</div>
-          <div style="font-size: 0.78rem; color: var(--text-muted);">+91 ${o.phone}</div>
+          <div style="font-weight: 700; color: var(--text-heading);">${escapeHtml(o.customerName)}</div>
+          <div style="font-size: 0.78rem; color: var(--text-muted);">+91 ${escapeHtml(o.phone)}</div>
         </td>
         <td>
-          <div style="font-size: 0.8rem; font-weight: 600; color: var(--text-heading);">${o.vehicle || 'Standard'}</div>
-          <div style="font-size: 0.75rem; color: var(--text-muted); max-width: 240px;">${itemsSummary}</div>
+          <div style="font-size: 0.8rem; font-weight: 600; color: var(--text-heading);">${escapeHtml(o.vehicle || 'Standard')}</div>
+          <div style="font-size: 0.75rem; color: var(--text-muted); max-width: 240px;">${escapeHtml(itemsSummary)}</div>
         </td>
         <td>
           <div style="font-weight: 800; color: var(--text-heading);">₹${(o.total || 0).toLocaleString('en-IN')}</div>
@@ -880,8 +880,8 @@ function renderAdminCustomers() {
     return `
       <tr>
         <td>
-          <div style="font-weight:700; color:var(--text-heading);">${c.name}</div>
-          ${c.garageName ? `<div style="font-size:0.75rem; color:var(--primary);">${c.garageName} ${c.gstin ? `(${c.gstin})` : ''}</div>` : ''}
+          <div style="font-weight:700; color:var(--text-heading);">${escapeHtml(c.name)}</div>
+          ${c.garageName ? `<div style="font-size:0.75rem; color:var(--primary);">${escapeHtml(c.garageName)} ${c.gstin ? `(${escapeHtml(c.gstin)})` : ''}</div>` : ''}
         </td>
         <td>
           <div>+91 ${c.phone}</div>

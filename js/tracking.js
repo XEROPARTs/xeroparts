@@ -4,6 +4,15 @@
 
 const STORAGE_SITE_CONFIG = 'xeroparts_site_config_v1';
 
+export function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 export function getSiteConfig() {
   try {
     const raw = localStorage.getItem(STORAGE_SITE_CONFIG);

@@ -3,6 +3,7 @@
    ========================================================================== */
 
 import { INITIAL_PRODUCTS } from './data.js';
+import { escapeHtml } from './tracking.js';
 import {
   getVehicleBrands,
   getModelsForBrand,
@@ -163,9 +164,9 @@ window.openInvoice = function(orderId) {
         </div>
       </div>
       <div style="font-size: 0.85rem; margin-bottom: 14px;">
-        <strong>Billed To:</strong> ${o.customerName} (+91 ${o.phone})<br>
-        <strong>Vehicle:</strong> ${o.vehicle || 'N/A'}
-        ${user?.gstin ? `<br><strong>Customer GSTIN:</strong> ${user.gstin}` : ''}
+        <strong>Billed To:</strong> ${escapeHtml(o.customerName)} (+91 ${escapeHtml(o.phone)})<br>
+        <strong>Vehicle:</strong> ${escapeHtml(o.vehicle || 'N/A')}
+        ${user?.gstin ? `<br><strong>Customer GSTIN:</strong> ${escapeHtml(user.gstin)}` : ''}
       </div>
       <table style="width:100%; border-collapse:collapse; font-size:0.84rem; margin-bottom:14px;">
         <thead>
@@ -238,10 +239,10 @@ function renderAddresses(user) {
     <div class="prod-spec-card">
       <div style="display:flex; justify-content:space-between; align-items:flex-start;">
         <div>
-          <span class="badge badge-blue" style="margin-bottom:6px;">${a.label}</span>
-          <h4 style="color: var(--text-heading);">${a.name}</h4>
-          <p style="font-size:0.84rem; color: var(--text-muted); margin-top:4px;">${a.address}, ${a.city} - ${a.pincode}</p>
-          <p style="font-size:0.82rem; color: var(--text-main); margin-top:4px;">Phone: ${a.phone}</p>
+          <span class="badge badge-blue" style="margin-bottom:6px;">${escapeHtml(a.label)}</span>
+          <h4 style="color: var(--text-heading);">${escapeHtml(a.name)}</h4>
+          <p style="font-size:0.84rem; color: var(--text-muted); margin-top:4px;">${escapeHtml(a.address)}, ${escapeHtml(a.city)} - ${escapeHtml(a.pincode)}</p>
+          <p style="font-size:0.82rem; color: var(--text-main); margin-top:4px;">Phone: ${escapeHtml(a.phone)}</p>
         </div>
         <button class="action-btn" style="padding:5px 8px; color:#ef4444;" onclick="window.deleteSavedAddr('${a.id}')"><i class="fa-solid fa-trash"></i></button>
       </div>

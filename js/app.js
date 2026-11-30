@@ -11,7 +11,7 @@ import {
   getEnginesForSelection
 } from './vehicles-db.js';
 import { getActiveCustomer, validateCoupon } from './customer-service.js';
-import { initGoogleTracking, trackEcommerceEvent, calculateShippingCharge } from './tracking.js';
+import { initGoogleTracking, trackEcommerceEvent, calculateShippingCharge, escapeHtml } from './tracking.js';
 
 // Application State
 let products = [];
