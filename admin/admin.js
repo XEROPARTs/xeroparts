@@ -545,8 +545,8 @@ pageForm.addEventListener('submit', (e) => {
 });
 
 // ================= 6. GITHUB EXPORT & DIRECT COMMIT CONTROLLER =================
-document.getElementById('downloadDataJsBtn').addEventListener('click', () => {
-  const dataJsContent = `/* ==========================================================================
+function generateDataJsContent() {
+  return `/* ==========================================================================
    XEROPARTS - AUTOMOTIVE BRAND & PRODUCT CATALOG (INDIA)
    Generated dynamically via XeroParts Private Admin Studio
    ========================================================================== */
@@ -578,6 +578,10 @@ export const INITIAL_PRODUCTS = ${JSON.stringify(products, null, 2)};
 
 export const DYNAMIC_PAGES = ${JSON.stringify(pages, null, 2)};
 `;
+}
+
+document.getElementById('downloadDataJsBtn').addEventListener('click', () => {
+  const dataJsContent = generateDataJsContent();
 
   const blob = new Blob([dataJsContent], { type: 'application/javascript;charset=utf-8' });
   const downloadUrl = URL.createObjectURL(blob);
@@ -620,11 +624,8 @@ document.getElementById('commitDirectToGhBtn').addEventListener('click', async (
       sha = getData.sha;
     }
 
-    // 2. Generate updated content
-    const dataJsContent = `export const INITIAL_BRANDS = ${JSON.stringify(INITIAL_BRANDS, null, 2)};
-export const INITIAL_PRODUCTS = ${JSON.stringify(products, null, 2)};
-export const DYNAMIC_PAGES = ${JSON.stringify(pages, null, 2)};
-`;
+    // 2. Generate updated content (includes CATEGORIES & VEHICLE_REGISTRY so storefront never breaks)
+    const dataJsContent = generateDataJsContent();
     // Base64 encode UTF-8
     const b64Content = btoa(unescape(encodeURIComponent(dataJsContent)));
 

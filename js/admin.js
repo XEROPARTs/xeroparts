@@ -167,14 +167,14 @@ export function initAdmin(getProducts, setProducts, getOrders, onCatalogUpdate) 
 
       return `
         <tr>
-          <td><span style="font-family: monospace; font-weight: bold; color: #38bdf8;">${p.id}</span></td>
+          <td><span style="font-family: monospace; font-weight: bold; color: var(--primary);">${p.id}</span></td>
           <td>
-            <div style="font-weight: 700; color: white;">${p.name}</div>
-            <div style="font-size: 0.75rem; color: #94a3b8;">${p.brand} • Fits: ${p.compatibleModels.join(', ')}</div>
+            <div style="font-weight: 700; color: var(--text-heading);">${p.name}</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted);">${p.brand} • Fits: ${(p.compatibleModels || []).join(', ')}</div>
           </td>
           <td><span class="badge badge-orange">${p.category.toUpperCase()}</span></td>
           <td>₹${cp.toLocaleString('en-IN')}</td>
-          <td style="font-weight: bold; color: white;">₹${p.price.toLocaleString('en-IN')}</td>
+          <td style="font-weight: bold; color: var(--text-heading);">₹${p.price.toLocaleString('en-IN')}</td>
           <td>
             <span style="color: #10b981; font-weight: bold;">+₹${grossProfit} (${margin}%)</span>
           </td>
@@ -204,15 +204,15 @@ export function initAdmin(getProducts, setProducts, getOrders, onCatalogUpdate) 
       return `
         <tr>
           <td>
-            <strong style="color: white;">${p.name}</strong><br>
-            <span style="font-size: 0.75rem; color: #94a3b8;">OEM: ${p.oemNumber}</span>
+            <strong style="color: var(--text-heading);">${p.name}</strong><br>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">OEM: ${p.oemNumber}</span>
           </td>
           <td>₹${p.price}</td>
-          <td style="color: #94a3b8;">₹${cp}</td>
+          <td style="color: var(--text-muted);">₹${cp}</td>
           <td style="color: #f87171;">-₹${gwFee}</td>
           <td style="color: #10b981; font-weight: bold;">₹${netPerUnit}</td>
           <td><span class="badge badge-green">${margin}%</span></td>
-          <td style="font-weight: bold; color: #38bdf8;">₹${totalPotentialProfit.toLocaleString('en-IN')}</td>
+          <td style="font-weight: bold; color: var(--primary);">₹${totalPotentialProfit.toLocaleString('en-IN')}</td>
         </tr>
       `;
     }).join('');
@@ -231,10 +231,10 @@ export function initAdmin(getProducts, setProducts, getOrders, onCatalogUpdate) 
       ordersTableBody.innerHTML = orders.map(o => `
         <tr>
           <td><span style="font-family: monospace; font-weight: bold; color: #f59e0b;">${o.id}</span></td>
-          <td style="font-weight: bold; color: white;">${o.customerName}</td>
+          <td style="font-weight: bold; color: var(--text-heading);">${o.customerName}</td>
           <td><a href="https://wa.me/91${o.phone}" target="_blank" style="color: #25D366;"><i class="fa-brands fa-whatsapp"></i> ${o.phone}</a></td>
           <td><span class="badge badge-blue">${o.vehicle || 'Standard'}</span></td>
-          <td style="font-weight: bold; color: white;">₹${o.total.toLocaleString('en-IN')}</td>
+          <td style="font-weight: bold; color: var(--text-heading);">₹${o.total.toLocaleString('en-IN')}</td>
           <td><span class="badge badge-green">${o.paymentMethod.toUpperCase()}</span></td>
           <td>
             <a href="${o.whatsappLink}" target="_blank" class="action-btn" style="padding: 4px 10px; font-size: 0.78rem; background: #25D366; color: white; border: none;">

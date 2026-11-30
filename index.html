@@ -206,7 +206,7 @@
               </div>
               <div class="vehicle-detail-text">
                 <h3 id="matchedVehicleTitle">Tata Nexon 1.2L Revotron (2022 Petrol)</h3>
-                <p id="matchedVehicleSub">Reg: <span id="matchedVehiclePlate" style="font-weight: bold; color: white;">MH 12 DE 4567</span> | Showing all guaranteed fitment parts</p>
+                <p id="matchedVehicleSub">Reg: <span id="matchedVehiclePlate" style="font-weight: bold; color: var(--text-heading);">MH 12 DE 4567</span> | Showing all guaranteed fitment parts</p>
               </div>
             </div>
             <button id="clearVehicleBtn" class="clear-car-btn">
@@ -235,7 +235,13 @@
       <div class="container store-layout">
         
         <!-- SIDEBAR FILTERS (Flipkart style) -->
-        <aside class="filter-sidebar">
+        <aside id="filterSidebar" class="filter-sidebar">
+          <div class="mobile-filter-header">
+            <span><i class="fa-solid fa-sliders"></i> Filter Auto Parts</span>
+            <button type="button" id="mobileFilterCloseBtn" class="close-drawer-btn" aria-label="Close Filters">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
           <div class="filter-group">
             <div class="filter-title">
               <span>Categories</span>
@@ -279,8 +285,11 @@
             <div class="parts-count-text">
               Showing <strong id="productCountNum">0</strong> auto parts for Indian vehicles
             </div>
-            <div style="display: flex; align-items: center; gap: 10px;">
-              <span style="font-size: 0.85rem; color: #94a3b8;">Sort by:</span>
+            <div class="products-top-controls">
+              <button type="button" id="mobileFilterOpenBtn" class="action-btn mobile-filter-btn">
+                <i class="fa-solid fa-filter"></i> Filters
+              </button>
+              <span class="sort-label">Sort by:</span>
               <select id="sortSelect" class="sort-select">
                 <option value="featured">Featured / Best Seller</option>
                 <option value="priceLow">Price: Low to High</option>
@@ -383,7 +392,7 @@
       <!-- TAB 2: PROFIT & CHARGES ANALYZER -->
       <div id="tabProfitFee" class="admin-tab-content" style="display: none;">
         <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 24px; margin-bottom: 24px;">
-          <h3 style="font-size: 1.15rem; color: white; margin-bottom: 14px;">
+          <h3 style="font-size: 1.15rem; color: var(--text-heading); margin-bottom: 14px;">
             <i class="fa-solid fa-sliders text-orange"></i> Cost & Platform Fee Configuration
           </h3>
           <div class="form-grid">
@@ -500,7 +509,7 @@
       <div class="modal-body">
         
         <!-- Step 1: Customer Details -->
-        <h4 style="color: white; margin-bottom: 12px; font-size: 1rem;"><i class="fa-solid fa-location-dot text-orange"></i> Shipping & Contact Details</h4>
+        <h4 style="color: var(--text-heading); margin-bottom: 12px; font-size: 1rem;"><i class="fa-solid fa-location-dot text-orange"></i> Shipping & Contact Details</h4>
         <div class="form-grid" style="margin-bottom: 20px;">
           <div class="form-group">
             <label>Full Name *</label>
@@ -508,7 +517,7 @@
           </div>
           <div class="form-group">
             <label>WhatsApp Phone Number *</label>
-            <input type="tel" id="custPhone" class="form-input" placeholder="e.g. 9711120134" required>
+            <input type="tel" id="custPhone" class="form-input" placeholder="e.g. 9711120134" maxlength="13" required>
           </div>
           <div class="form-group" style="grid-column: 1 / -1;">
             <label>Delivery Address *</label>
@@ -520,12 +529,12 @@
           </div>
           <div class="form-group">
             <label>Pincode *</label>
-            <input type="text" id="custPincode" class="form-input" placeholder="e.g. 400001" required>
+            <input type="text" id="custPincode" class="form-input" placeholder="e.g. 400001" maxlength="6" required>
           </div>
         </div>
 
         <!-- Step 2: Payment Method Selector -->
-        <h4 style="color: white; margin-bottom: 12px; font-size: 1rem;"><i class="fa-solid fa-credit-card text-orange"></i> Choose Safe Payment Option</h4>
+        <h4 style="color: var(--text-heading); margin-bottom: 12px; font-size: 1rem;"><i class="fa-solid fa-credit-card text-orange"></i> Choose Safe Payment Option</h4>
         <div class="payment-tabs">
           <div class="pay-tab active" data-method="upi">
             <i class="fa-solid fa-qrcode"></i><br>Instant UPI QR
@@ -583,9 +592,26 @@
           <p style="font-size: 0.8rem; color: var(--accent-green);"><i class="fa-solid fa-lock"></i> 256-Bit SSL Bank Grade Encryption</p>
         </div>
 
+        <!-- Net Banking Screen -->
+        <div id="payScreenNetbanking" class="pay-method-view" style="display: none; padding: 16px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); margin-bottom: 14px;">
+          <div class="form-group" style="margin-bottom: 10px;">
+            <label>Select Your Bank</label>
+            <select id="netbankingBankSelect" class="form-input">
+              <option value="SBI">State Bank of India (SBI)</option>
+              <option value="HDFC">HDFC Bank</option>
+              <option value="ICICI">ICICI Bank</option>
+              <option value="AXIS">Axis Bank</option>
+              <option value="KOTAK">Kotak Mahindra Bank</option>
+              <option value="PNB">Punjab National Bank (PNB)</option>
+              <option value="OTHER">Other Indian Bank (IMPS / NEFT)</option>
+            </select>
+          </div>
+          <p style="font-size: 0.8rem; color: var(--accent-green); margin: 0;"><i class="fa-solid fa-shield-halved"></i> Secure Net Banking & IMPS verified checkout.</p>
+        </div>
+
         <!-- COD Screen -->
-        <div id="payScreenCOD" class="pay-method-view" style="display: none; padding: 14px; background: var(--bg-card); border-radius: var(--radius-md); margin-bottom: 14px;">
-          <p style="font-size: 0.85rem; color: #cbd5e1;"><i class="fa-solid fa-circle-info text-orange"></i> Cash on Delivery is available. Please keep exact cash ready upon delivery.</p>
+        <div id="payScreenCOD" class="pay-method-view" style="display: none; padding: 14px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); margin-bottom: 14px;">
+          <p style="font-size: 0.85rem; color: var(--text-main); margin: 0;"><i class="fa-solid fa-circle-info text-orange"></i> Cash on Delivery is available. Please keep exact cash or UPI ready upon delivery.</p>
         </div>
 
         <!-- Order Button with WhatsApp Dispatch -->
@@ -689,33 +715,33 @@
           <p style="color: #94a3b8; font-size: 0.9rem; margin-bottom: 14px;">
             India's most trusted digital spare parts platform. Delivering genuine OEM & OES spare parts directly to your garage with instant chassis & number plate compatibility.
           </p>
-          <div style="display: flex; gap: 12px; font-size: 1.2rem; color: #94a3b8;">
-            <a href="#"><i class="fa-brands fa-whatsapp"></i></a>
-            <a href="#"><i class="fa-brands fa-instagram"></i></a>
-            <a href="#"><i class="fa-brands fa-youtube"></i></a>
-            <a href="#"><i class="fa-brands fa-facebook"></i></a>
+          <div style="display: flex; gap: 14px; font-size: 1.25rem; color: var(--text-muted);">
+            <a href="https://wa.me/919711120134" target="_blank" title="WhatsApp Support" style="color: #22c55e;"><i class="fa-brands fa-whatsapp"></i></a>
+            <a href="#brandsGrid" title="Instagram" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#brandsGrid" title="YouTube" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+            <a href="#brandsGrid" title="Facebook" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
           </div>
         </div>
 
         <div class="footer-col">
           <h4>Popular Brands</h4>
           <ul class="footer-links">
-            <li><a href="#">Maruti Suzuki Spares</a></li>
-            <li><a href="#">Tata Motors Genuine Parts</a></li>
-            <li><a href="#">Hyundai OEM Spares</a></li>
-            <li><a href="#">Mahindra Spares</a></li>
-            <li><a href="#">Toyota Spare Parts</a></li>
+            <li><a href="#productsGrid" class="footer-brand-link" data-brand="Maruti Suzuki">Maruti Suzuki Spares</a></li>
+            <li><a href="#productsGrid" class="footer-brand-link" data-brand="Tata Motors">Tata Motors Genuine Parts</a></li>
+            <li><a href="#productsGrid" class="footer-brand-link" data-brand="Hyundai">Hyundai OEM Spares</a></li>
+            <li><a href="#productsGrid" class="footer-brand-link" data-brand="Mahindra">Mahindra Spares</a></li>
+            <li><a href="#productsGrid" class="footer-brand-link" data-brand="Toyota">Toyota Spare Parts</a></li>
           </ul>
         </div>
 
         <div class="footer-col">
           <h4>Top Categories</h4>
           <ul class="footer-links">
-            <li><a href="#">Brake Discs & Pads</a></li>
-            <li><a href="#">Clutch & Flywheels</a></li>
-            <li><a href="#">Shock Absorbers</a></li>
-            <li><a href="#">Engine Oils & Fluids</a></li>
-            <li><a href="#">Automotive LED Bulbs</a></li>
+            <li><a href="#productsGrid" class="footer-cat-link" data-cat="brakes">Brake Discs & Pads</a></li>
+            <li><a href="#productsGrid" class="footer-cat-link" data-cat="engine">Clutch & Flywheels</a></li>
+            <li><a href="#productsGrid" class="footer-cat-link" data-cat="suspension">Shock Absorbers</a></li>
+            <li><a href="#productsGrid" class="footer-cat-link" data-cat="filters">Engine Oils & Fluids</a></li>
+            <li><a href="#productsGrid" class="footer-cat-link" data-cat="electrical">Automotive LED Bulbs</a></li>
           </ul>
         </div>
 

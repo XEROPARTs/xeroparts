@@ -114,7 +114,13 @@ function saveCart() {
 
 function getOrders() {
   const saved = localStorage.getItem(STORAGE_ORDERS);
-  return saved ? JSON.parse(saved) : [];
+  if (!saved) return [];
+  try {
+    const parsed = JSON.parse(saved);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    return [];
+  }
 }
 
 function saveOrder(order) {
@@ -315,8 +321,9 @@ function renderProducts() {
     if (activeBrand && p.brand !== activeBrand && p.brand !== 'All Brands') return false;
 
     // 3. Vehicle Plate / RC Match
+    const compatModels = Array.isArray(p.compatibleModels) ? p.compatibleModels : [];
     if (activeVehicle) {
-      const modelPartMatch = p.compatibleModels.some(m => activeVehicle.model.toLowerCase().includes(m.toLowerCase()));
+      const modelPartMatch = compatModels.some(m => activeVehicle.model.toLowerCase().includes(m.toLowerCase()));
       const brandMatch = p.brand === activeVehicle.brand || p.brand === 'All Brands';
       if (!modelPartMatch && !brandMatch) return false;
     }
@@ -331,8 +338,8 @@ function renderProducts() {
     if (searchQuery) {
       const matchName = p.name.toLowerCase().includes(searchQuery);
       const matchOem = p.oemNumber?.toLowerCase().includes(searchQuery);
-      const matchModel = p.compatibleModels.some(m => m.toLowerCase().includes(searchQuery));
-      const matchBrand = p.brand.toLowerCase().includes(searchQuery);
+      const matchModel = compatModels.some(m => m.toLowerCase().includes(searchQuery));
+      const matchBrand = (p.brand || '').toLowerCase().includes(searchQuery);
       if (!matchName && !matchOem && !matchModel && !matchBrand) return false;
     }
 
@@ -363,11 +370,11 @@ function renderProducts() {
     productsGrid.innerHTML = `
       <div style="grid-column: 1 / -1; text-align: center; padding: 60px 20px; background: var(--bg-card); border-radius: var(--radius-lg); border: 1px dashed var(--border-color);">
         <i class="fa-solid fa-car-tunnel" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 14px;"></i>
-        <h3 style="color: white; margin-bottom: 8px;">No Auto Parts Found</h3>
+        <h3 style="color: var(--text-heading); margin-bottom: 8px;">No Auto Parts Found</h3>
         <p style="color: var(--text-muted); font-size: 0.9rem; max-width: 480px; margin: 0 auto 18px;">
           Try clearing your search query, price filters, or vehicle filter to see all available parts.
         </p>
-        <button id="noPartsResetBtn" class="action-btn" style="margin: 0 auto; background: var(--primary); color: white;">
+        <button id="noPartsResetBtn" class="action-btn" style="margin: 0 auto; background: var(--primary); color: white; border: none;">
           Reset All Filters
         </button>
       </div>
@@ -376,8 +383,14 @@ function renderProducts() {
     return;
   }
 
+  const fallbackImg = 'https://images.unsplash.com/photo-1486006920555-c77dce18193b?auto=format&fit=crop&w=600&q=80';
+
   productsGrid.innerHTML = filtered.map(p => {
-    const discountPercent = Math.round(((p.mrp - p.price) / p.mrp) * 100);
+    const mrpVal = p.mrp && p.mrp > p.price ? p.mrp : Math.round(p.price * 1.25);
+    const discountPercent = mrpVal > p.price ? Math.round(((mrpVal - p.price) / mrpVal) * 100) : 0;
+    const compatList = Array.isArray(p.compatibleModels) && p.compatibleModels.length > 0
+      ? p.compatibleModels.slice(0, 3).join(', ')
+      : (p.brand || 'Universal Fit');
     const stockStatus = p.stock > 0 
       ? `<span class="stock-pill"><i class="fa-solid fa-check"></i> ${p.stock} in stock</span>`
       : `<span class="stock-pill" style="color: #ef4444;"><i class="fa-solid fa-xmark"></i> Out of stock</span>`;
@@ -385,29 +398,29 @@ function renderProducts() {
     return `
       <div class="product-card">
         <div class="product-image-wrap">
-          <img src="${p.image}" alt="${p.name}" loading="lazy">
+          <img src="${p.image || fallbackImg}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src='${fallbackImg}';">
           <div class="product-badge-float">
             <span class="badge badge-orange">${p.badge || 'Verified OEM'}</span>
           </div>
           ${stockStatus}
         </div>
         <div class="product-info">
-          <div class="product-oem-tag">OEM: ${p.oemNumber}</div>
+          <div class="product-oem-tag">OEM: ${p.oemNumber || 'OEM-GEN'}</div>
           <h3 class="product-name" title="${p.name}">${p.name}</h3>
           
           <div class="compatible-cars-pill">
-            <i class="fa-solid fa-car-side"></i> Fits: ${p.compatibleModels.slice(0, 3).join(', ')}
+            <i class="fa-solid fa-car-side"></i> Fits: ${compatList}
           </div>
 
           <div class="rating-row">
-            <span class="stars"><i class="fa-solid fa-star"></i> ${p.rating}</span>
-            <span class="reviews-num">(${p.reviewsCount} reviews)</span>
+            <span class="stars"><i class="fa-solid fa-star"></i> ${p.rating || 4.8}</span>
+            <span class="reviews-num">(${p.reviewsCount || 12} reviews)</span>
           </div>
 
           <div class="price-row">
             <span class="current-price">₹${p.price.toLocaleString('en-IN')}</span>
-            <span class="mrp-price">₹${p.mrp.toLocaleString('en-IN')}</span>
-            <span class="discount-tag">${discountPercent}% OFF</span>
+            <span class="mrp-price">₹${mrpVal.toLocaleString('en-IN')}</span>
+            ${discountPercent > 0 ? `<span class="discount-tag">${discountPercent}% OFF</span>` : ''}
           </div>
 
           <div class="card-actions">
@@ -444,14 +457,14 @@ window.addToCart = function(productId) {
   const product = products.find(p => p.id === productId);
   if (!product || product.stock <= 0) {
     alert('Sorry, this part is currently out of stock!');
-    return;
+    return false;
   }
 
   const existing = cart.find(item => item.id === productId);
   if (existing) {
     if (existing.quantity >= product.stock) {
       alert(`Only ${product.stock} units available in stock!`);
-      return;
+      return false;
     }
     existing.quantity += 1;
   } else {
@@ -468,11 +481,14 @@ window.addToCart = function(productId) {
   saveCart();
   updateCartUI();
   openCartDrawer();
+  return true;
 };
 
 window.buyNow = function(productId) {
-  window.addToCart(productId);
-  openCheckoutModal();
+  const added = window.addToCart(productId);
+  if (added) {
+    openCheckoutModal();
+  }
 };
 
 window.updateCartQty = function(productId, delta) {
@@ -507,7 +523,7 @@ function updateCartUI() {
     cartItemsList.innerHTML = `
       <div style="text-align: center; padding: 40px 10px; color: var(--text-muted);">
         <i class="fa-solid fa-cart-shopping" style="font-size: 2.5rem; margin-bottom: 12px; display: block; opacity: 0.4;"></i>
-        <h4 style="color: white; margin-bottom: 6px;">Your Cart is Empty</h4>
+        <h4 style="color: var(--text-heading); margin-bottom: 6px;">Your Cart is Empty</h4>
         <p style="font-size: 0.85rem;">Find auto parts for your car and add them here.</p>
       </div>
     `;
@@ -591,19 +607,36 @@ function closeCheckoutModal() {
 /* ================= ORDER SUBMISSION & WHATSAPP DISPATCH ================= */
 function handleOrderPlacement() {
   const name = document.getElementById('custName').value.trim();
-  const phone = document.getElementById('custPhone').value.trim();
+  const rawPhone = document.getElementById('custPhone').value.trim();
+  const cleanPhone = rawPhone.replace(/[\s\-\+]/g, '').replace(/^91(?=\d{10}$)/, '');
   const address = document.getElementById('custAddress').value.trim();
   const city = document.getElementById('custCity').value.trim();
   const pincode = document.getElementById('custPincode').value.trim();
 
-  if (!name || !phone || !address || !pincode) {
+  if (!name || !cleanPhone || !address || !city || !pincode) {
     alert('Please enter your complete shipping & contact details.');
+    return;
+  }
+
+  if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
+    alert('Please enter a valid 10-digit Indian WhatsApp mobile number.');
+    return;
+  }
+
+  if (!/^\d{6}$/.test(pincode)) {
+    alert('Please enter a valid 6-digit Indian pincode.');
     return;
   }
 
   const orderId = '#XP-' + Math.floor(100000 + Math.random() * 900000);
   const grandTotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
   const vehicleText = activeVehicle ? `${activeVehicle.brand} ${activeVehicle.model} (${activeVehicle.plate})` : 'Standard Customer Vehicle';
+
+  let paymentDetailText = selectedPaymentMethod.toUpperCase();
+  if (selectedPaymentMethod === 'netbanking') {
+    const bankName = document.getElementById('netbankingBankSelect')?.value || 'Net Banking';
+    paymentDetailText = `NETBANKING (${bankName})`;
+  }
 
   // Construct structured WhatsApp message for Owner & Team
   let itemsText = cart.map(i => `• ${i.name} (Qty: ${i.quantity}) - ₹${(i.price * i.quantity).toLocaleString('en-IN')}`).join('\n');
@@ -613,7 +646,7 @@ function handleOrderPlacement() {
 -----------------------------------
 📦 *Order ID:* ${orderId}
 👤 *Customer:* ${name}
-📞 *Phone:* ${phone}
+📞 *Phone:* ${cleanPhone}
 🚘 *Vehicle:* ${vehicleText}
 📍 *Delivery Address:* ${address}, ${city} - ${pincode}
 -----------------------------------
@@ -621,7 +654,7 @@ function handleOrderPlacement() {
 ${itemsText}
 -----------------------------------
 💰 *Grand Total:* ₹${grandTotal.toLocaleString('en-IN')}
-💳 *Payment Mode:* ${selectedPaymentMethod.toUpperCase()} (Safe Verified)
+💳 *Payment Mode:* ${paymentDetailText} (Safe Verified)
 ⏰ *Order Time:* ${new Date().toLocaleString('en-IN')}
 -----------------------------------
 *XeroParts Automation Team Notification*`;
@@ -642,7 +675,7 @@ ${itemsText}
   const newOrder = {
     id: orderId,
     customerName: name,
-    phone: phone,
+    phone: cleanPhone,
     vehicle: vehicleText,
     items: [...cart],
     total: grandTotal,
@@ -729,6 +762,61 @@ function setupEventListeners() {
 
   // Checkout Modal
   closeCheckoutModalBtn.addEventListener('click', closeCheckoutModal);
+  checkoutModal.addEventListener('click', (e) => {
+    if (e.target === checkoutModal) closeCheckoutModal();
+  });
+
+  // Mobile/Tablet Filter Drawer
+  const filterSidebar = document.getElementById('filterSidebar');
+  const mobileFilterOpenBtn = document.getElementById('mobileFilterOpenBtn');
+  const mobileFilterCloseBtn = document.getElementById('mobileFilterCloseBtn');
+
+  if (mobileFilterOpenBtn && filterSidebar) {
+    mobileFilterOpenBtn.addEventListener('click', () => {
+      filterSidebar.classList.add('mobile-open');
+      document.body.style.overflow = 'hidden';
+    });
+  }
+  if (mobileFilterCloseBtn && filterSidebar) {
+    mobileFilterCloseBtn.addEventListener('click', () => {
+      filterSidebar.classList.remove('mobile-open');
+      document.body.style.overflow = '';
+    });
+  }
+
+  // Footer Brand & Category Quick Links
+  document.querySelectorAll('.footer-brand-link').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      activeBrand = link.dataset.brand || null;
+      renderBrands();
+      renderProducts();
+      document.getElementById('productsGrid')?.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  document.querySelectorAll('.footer-cat-link').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      activeCategory = link.dataset.cat || 'all';
+      searchCategorySelect.value = activeCategory;
+      renderCategories();
+      renderProducts();
+      document.getElementById('productsGrid')?.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  // Escape key closes modals & drawers
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeCartDrawer();
+      closeCheckoutModal();
+      if (filterSidebar?.classList.contains('mobile-open')) {
+        filterSidebar.classList.remove('mobile-open');
+        document.body.style.overflow = '';
+      }
+    }
+  });
 
   // Payment method selection tabs
   document.querySelectorAll('.pay-tab').forEach(tab => {
@@ -739,6 +827,8 @@ function setupEventListeners() {
 
       document.getElementById('payScreenUPI').style.display = selectedPaymentMethod === 'upi' ? 'block' : 'none';
       document.getElementById('payScreenCard').style.display = selectedPaymentMethod === 'card' ? 'block' : 'none';
+      const nbScreen = document.getElementById('payScreenNetbanking');
+      if (nbScreen) nbScreen.style.display = selectedPaymentMethod === 'netbanking' ? 'block' : 'none';
       document.getElementById('payScreenCOD').style.display = selectedPaymentMethod === 'cod' ? 'block' : 'none';
     });
   });

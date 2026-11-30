@@ -185,6 +185,11 @@
   box-sizing: border-box;
 }
 
+html {
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
 body {
   font-family: var(--font-family);
   background-color: var(--bg-primary);
@@ -290,7 +295,7 @@ input, select, textarea { font-family: inherit; outline: none; }
   transform: none;
 }
 
-/* Box-free logo for all themes */
+/* Box-free logo for all themes; subtle crisp halo on dark headers */
 [data-theme="xeroblue"] .brand-logo,
 [data-theme="dark"] .brand-logo,
 [data-theme="f1-crimson"] .brand-logo,
@@ -299,6 +304,13 @@ input, select, textarea { font-family: inherit; outline: none; }
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
+}
+[data-theme="xeroblue"] .main-brand-logo-img,
+[data-theme="dark"] .main-brand-logo-img,
+[data-theme="f1-crimson"] .main-brand-logo-img,
+[data-theme="orange"] .main-brand-logo-img,
+[data-theme="gold"] .main-brand-logo-img {
+  filter: drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 8px rgba(96, 165, 250, 0.4)) !important;
 }
 
 /* Speed Stripes Banner styling from Logo */
@@ -879,10 +891,38 @@ input, select, textarea { font-family: inherit; outline: none; }
 }
 
 /* Products Grid */
+.mobile-filter-header {
+  display: none;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-heading);
+}
+.mobile-filter-btn {
+  display: none;
+  padding: 6px 12px;
+  font-size: 0.82rem;
+}
+.products-top-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.sort-label {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
 .products-top-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
   margin-bottom: 20px;
   background: var(--bg-card);
   border: 1px solid var(--border-color);
@@ -1473,22 +1513,174 @@ input, select, textarea { font-family: inherit; outline: none; }
   color: var(--text-muted);
 }
 
-/* ================= RESPONSIVE ================= */
-@media (max-width: 992px) {
-  .store-layout { grid-template-columns: 1fr; }
-  .filter-sidebar { display: none; }
-  .filter-sidebar.mobile-open { display: block; position: fixed; inset: 0; z-index: 1000; overflow-y: auto; }
-  .footer-grid { grid-template-columns: 1fr 1fr; }
-  .theme-dropdown-menu { right: -50px; }
+/* ================= RESPONSIVE DESIGN (ALL DEVICES & SCREEN SIZES) ================= */
+
+/* 1. Big Screens & Large Desktops (1440px+) */
+@media (min-width: 1440px) {
+  .container { max-width: 1420px; }
+  .brands-grid { grid-template-columns: repeat(8, 1fr); }
+  .products-grid { grid-template-columns: repeat(4, 1fr); }
 }
 
+/* 2. Ultrawide / 4K Monitors (1720px+) */
+@media (min-width: 1720px) {
+  .container { max-width: 1600px; }
+  .products-grid { grid-template-columns: repeat(4, minmax(290px, 1fr)); gap: 24px; }
+  .hero-title { font-size: 3rem; }
+}
+
+/* 3. Laptops & Tablet Landscape (993px - 1200px) */
+@media (max-width: 1200px) {
+  .header-inner { gap: 12px; }
+  .header-search { max-width: 420px; }
+  .store-layout { grid-template-columns: 230px 1fr; gap: 20px; }
+  .action-btn { padding: 8px 12px; font-size: 0.84rem; }
+}
+
+/* 4. Tablet Portrait & Small Laptops (<= 992px) */
+@media (max-width: 992px) {
+  .top-notice-content {
+    flex-direction: column;
+    gap: 6px;
+    text-align: center;
+  }
+  .top-notice-links {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+  .header-inner {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+  .header-search {
+    order: 3;
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
+  .store-layout { grid-template-columns: 1fr; }
+  .filter-sidebar { display: none; }
+  .filter-sidebar.mobile-open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1050;
+    overflow-y: auto;
+    border-radius: 0;
+    top: 0;
+    padding: 20px;
+  }
+  .filter-sidebar.mobile-open .mobile-filter-header {
+    display: flex;
+  }
+  .mobile-filter-btn {
+    display: inline-flex;
+  }
+  .brands-grid { grid-template-columns: repeat(4, 1fr); }
+  .products-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .admin-header-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .admin-subtabs {
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .admin-tab-btn { white-space: nowrap; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .theme-dropdown-menu { right: -40px; }
+}
+
+/* 5. Mobile Devices (<= 640px) */
 @media (max-width: 640px) {
-  .header-search { display: none; }
-  .hero-title { font-size: 1.8rem; }
-  .plate-input-field { font-size: 1.2rem; }
-  .footer-grid { grid-template-columns: 1fr; }
+  .container { padding: 0 14px; }
+  .top-notice-bar { font-size: 0.72rem; padding: 6px 0; }
+  .speed-banner-tag { font-size: 0.65rem; padding: 3px 8px; }
+  .main-brand-logo-img { height: 38px; max-width: 170px; }
+  .header-actions { gap: 6px; }
+  .action-btn, .action-btn.theme-btn { padding: 7px 10px; font-size: 0.78rem; gap: 5px; }
+  #currentThemeLabel, #adminToggleText { display: none; }
+  .search-category-select { max-width: 112px; padding: 6px; font-size: 0.78rem; }
+  .search-input { padding: 7px 10px; font-size: 0.85rem; min-width: 0; }
+  .search-btn { width: 34px; height: 34px; flex-shrink: 0; }
+
+  .category-nav { -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .category-nav::-webkit-scrollbar { display: none; }
+  .cat-btn { padding: 6px 12px; font-size: 0.8rem; }
+
+  .hero-banner { padding: 36px 0 32px; }
+  .hero-title { font-size: 1.65rem; line-height: 1.25; }
+  .hero-subtitle { font-size: 0.95rem; margin-bottom: 22px; }
+
+  .number-plate-lookup-card { padding: 16px 14px; border-radius: var(--radius-lg); }
+  .plate-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .plate-title { font-size: 0.95rem; }
+  .indian-number-plate {
+    flex-wrap: wrap;
+    padding: 6px;
+    gap: 8px;
+  }
+  .ind-strip { padding: 6px 10px; font-size: 0.72rem; }
+  .plate-input-field {
+    font-size: 1.15rem;
+    letter-spacing: 2px;
+    padding: 6px 8px;
+    min-width: 0;
+  }
+  .plate-search-btn {
+    width: 100%;
+    justify-content: center;
+    padding: 11px 16px;
+    font-size: 0.92rem;
+  }
+  .vehicle-match-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px;
+  }
+  .clear-car-btn { width: 100%; text-align: center; }
+
+  .section-title-wrap { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .section-heading { font-size: 1.18rem; }
+  .brands-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .brand-card { padding: 12px 8px; }
+
+  .main-storefront { padding: 24px 0 40px; }
+  .products-top-bar { padding: 10px 14px; }
+  .parts-count-text { font-size: 0.84rem; }
+  .products-top-controls { width: 100%; justify-content: space-between; }
+  .sort-label { display: none; }
+  .products-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .product-image-wrap { height: 145px; }
+  .product-info { padding: 12px; }
+  .product-name { font-size: 0.88rem; height: 39px; }
+  .current-price { font-size: 1.12rem; }
+  .card-actions { grid-template-columns: 1fr; gap: 6px; }
+
+  .cart-drawer { max-width: 100%; }
+  .modal-overlay { padding: 10px; }
+  .modal-card { max-height: 94vh; border-radius: var(--radius-lg); }
+  .modal-header { padding: 14px 16px; }
+  .modal-body { padding: 16px; }
+  .form-grid { grid-template-columns: 1fr; }
   .payment-tabs { grid-template-columns: 1fr 1fr; }
+  .upi-apps-row { flex-wrap: wrap; gap: 8px; }
+
+  .footer-grid { grid-template-columns: 1fr; gap: 22px; }
+  .footer-bottom { flex-direction: column; gap: 8px; text-align: center; }
   .admin-table { font-size: 0.78rem; }
-  .theme-dropdown-menu { right: -20px; width: 260px; }
-  .main-brand-logo-img { height: 38px; }
+  .admin-table th, .admin-table td { padding: 10px 12px; }
+  .theme-dropdown-menu { right: -10px; width: 255px; }
+}
+
+/* 6. Extra-Small Phones (<= 420px, e.g. 320px-375px screens) */
+@media (max-width: 420px) {
+  .main-brand-logo-img { height: 32px; max-width: 140px; }
+  .hero-title { font-size: 1.42rem; }
+  .products-grid { grid-template-columns: 1fr; }
+  .product-image-wrap { height: 175px; }
+  .card-actions { grid-template-columns: 1fr 1fr; }
+  .plate-input-field { font-size: 1rem; letter-spacing: 1.5px; }
 }

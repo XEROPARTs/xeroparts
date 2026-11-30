@@ -23,7 +23,7 @@
   
   <style>
     .page-hero {
-      background: radial-gradient(circle at 50% 20%, var(--hero-glow) 0%, var(--bg-primary) 70%);
+      background: linear-gradient(180deg, #070e26 0%, #0a1230 100%);
       padding: 44px 0 36px;
       border-bottom: 1px solid var(--border-color);
       text-align: center;
@@ -32,12 +32,13 @@
       display: flex;
       justify-content: center;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
       font-size: 0.82rem;
-      color: var(--text-muted);
+      color: #94a3b8;
       margin-bottom: 16px;
     }
-    .page-breadcrumbs a:hover { color: var(--primary); }
+    .page-breadcrumbs a:hover { color: #38bdf8; }
     
     .dynamic-content-card {
       background: var(--bg-card);
@@ -49,6 +50,15 @@
       box-shadow: var(--shadow-md);
       color: var(--text-main);
       line-height: 1.8;
+    }
+    @media (max-width: 640px) {
+      .dynamic-content-card {
+        padding: 22px 18px;
+        margin: 24px auto;
+        border-radius: var(--radius-lg);
+      }
+      .dynamic-content-card h2 { font-size: 1.3rem; }
+      .dynamic-content-card h3 { font-size: 1.1rem; }
     }
     
     .dynamic-content-card h2 {
@@ -133,7 +143,7 @@
     <article id="pageArticleContent" class="dynamic-content-card">
       <!-- Injected from localStorage or catalog -->
     </article>
-  </section>
+  </main>
 
   <!-- FOOTER -->
   <footer class="main-footer">
@@ -147,7 +157,7 @@
 
   <script type="module">
     // Apply saved theme
-    const savedTheme = localStorage.getItem('xeroparts_theme_v1') || 'crimson';
+    const savedTheme = localStorage.getItem('xeroparts_theme_v1') || 'light';
     document.documentElement.setAttribute('data-theme', savedTheme);
 
     // Dynamic Pages registry fallback
