@@ -31,6 +31,36 @@ const STORAGE_CART = 'xeroparts_cart_v1';
 const STORAGE_WISHLIST = 'xeroparts_wishlist_v1';
 const STORAGE_ORDERS = 'xeroparts_orders_v1';
 const STORAGE_THEME = 'xeroparts_theme_v1';
+const STORAGE_ANALYTICS = 'xeroparts_analytics_v1';
+const STORAGE_SITE_CONFIG = 'xeroparts_site_config_v1';
+
+function trackTelemetry(type, label) {
+  try {
+    const raw = localStorage.getItem(STORAGE_ANALYTICS);
+    const data = raw ? JSON.parse(raw) : { searches: {}, vehicles: {}, cartAdds: 0, totalSearches: 0 };
+    if (type === 'search' && label) {
+      data.totalSearches = (data.totalSearches || 0) + 1;
+      data.searches[label] = (data.searches[label] || 0) + 1;
+    } else if (type === 'vehicle' && label) {
+      data.vehicles[label] = (data.vehicles[label] || 0) + 1;
+    } else if (type === 'cart_add') {
+      data.cartAdds = (data.cartAdds || 0) + 1;
+    }
+    localStorage.setItem(STORAGE_ANALYTICS, JSON.stringify(data));
+  } catch (e) { /* ignore */ }
+}
+
+function applySiteCmsConfig() {
+  try {
+    const raw = localStorage.getItem(STORAGE_SITE_CONFIG);
+    if (!raw) return;
+    const cfg = JSON.parse(raw);
+    const h1 = document.querySelector('.hero-title');
+    const sub = document.querySelector('.hero-subtitle');
+    if (cfg.heroTitle && h1) h1.textContent = cfg.heroTitle;
+    if (cfg.heroSubtitle && sub) sub.textContent = cfg.heroSubtitle;
+  } catch (e) { /* ignore */ }
+}
 
 const THEME_NAMES = {
   'light': 'Clean White (Official)',
@@ -347,6 +377,7 @@ function lookupVehiclePlate(rawInput) {
 function setVehicleFilter(vehicle) {
   activeVehicle = vehicle;
   if (vehicle) {
+    trackTelemetry('vehicle', `${vehicle.brand} ${vehicle.model}`);
     const summaryParts = [vehicle.brand, vehicle.model, vehicle.year, vehicle.fuel, vehicle.engine].filter(Boolean);
     matchedVehicleTitle.textContent = summaryParts.join(' • ');
     const badgeLabel = vehicle.plate ? `Reg: ${vehicle.plate}` : `${vehicle.year} ${vehicle.fuel}`;
@@ -661,6 +692,7 @@ window.addToCart = function(productId) {
   saveCart();
   updateCartUI();
   openCartDrawer();
+  trackTelemetry('cart_add');
   return true;
 };
 
@@ -1011,10 +1043,16 @@ function setupEventListeners() {
 
   // Search input & category
   searchSubmitBtn.addEventListener('click', () => {
+    const q = (globalSearchInput.value || '').trim();
+    if (q) trackTelemetry('search', q);
     renderProducts();
   });
   globalSearchInput.addEventListener('keyup', (e) => {
-    if (e.key === 'Enter') renderProducts();
+    if (e.key === 'Enter') {
+      const q = (globalSearchInput.value || '').trim();
+      if (q) trackTelemetry('search', q);
+      renderProducts();
+    }
   });
   globalSearchInput.addEventListener('input', () => {
     renderProducts();
@@ -1155,6 +1193,7 @@ function setupEventListeners() {
 // Bootstrap Application
 function init() {
   initTheme();
+  applySiteCmsConfig();
   loadData();
   initSmartVehicleSelector();
   renderCategories();

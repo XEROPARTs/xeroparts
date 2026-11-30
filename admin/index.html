@@ -333,16 +333,28 @@
 
       <nav class="admin-tabs-nav">
         <button class="admin-nav-tab active" data-view="viewProducts">
-          <i class="fa-solid fa-boxes-stacked"></i> Products & Pricing
+          <i class="fa-solid fa-boxes-stacked"></i> Products
+        </button>
+        <button class="admin-nav-tab" data-view="viewOrders">
+          <i class="fa-solid fa-truck-fast"></i> Orders
+        </button>
+        <button class="admin-nav-tab" data-view="viewAnalytics">
+          <i class="fa-solid fa-chart-pie"></i> Analytics
+        </button>
+        <button class="admin-nav-tab" data-view="viewCustomers">
+          <i class="fa-solid fa-users"></i> Customers
+        </button>
+        <button class="admin-nav-tab" data-view="viewCms">
+          <i class="fa-solid fa-sliders"></i> Website CMS
         </button>
         <button class="admin-nav-tab" data-view="viewPages">
-          <i class="fa-solid fa-file-circle-plus"></i> Dynamic Pages
+          <i class="fa-solid fa-file-circle-plus"></i> Pages
         </button>
         <button class="admin-nav-tab" data-view="viewSync">
-          <i class="fa-solid fa-cloud-arrow-up"></i> GitHub Sync & Code
+          <i class="fa-solid fa-cloud-arrow-up"></i> GitHub Sync
         </button>
         <button class="admin-nav-tab" data-view="viewSecurity">
-          <i class="fa-solid fa-key"></i> Security Settings
+          <i class="fa-solid fa-key"></i> Security
         </button>
       </nav>
 
@@ -432,6 +444,216 @@
             <!-- Dynamically populated products -->
           </tbody>
         </table>
+      </div>
+    </div>
+
+    <!-- ================= VIEW 1B: ORDERS & SHIPPING MANAGEMENT ================= -->
+    <div id="viewOrders" class="admin-view-panel" style="display: none;">
+      <div class="section-bar">
+        <div>
+          <h2 style="font-size: 1.4rem; font-weight: 800; color: var(--text-heading);">
+            <i class="fa-solid fa-truck-fast text-orange"></i> Orders, Fulfilment &amp; Tracking
+          </h2>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">
+            Process customer orders, assign AWB tracking numbers (Shiprocket/Delhivery), manage refunds, and send WhatsApp updates.
+          </p>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <select id="adminOrderStatusFilter" class="sort-select" style="padding: 8px 12px;">
+            <option value="all">All Order Statuses</option>
+            <option value="Confirmed">Confirmed</option>
+            <option value="Packed">Packed</option>
+            <option value="Dispatched">Dispatched</option>
+            <option value="Delivered">Delivered</option>
+            <option value="Cancelled">Cancelled</option>
+            <option value="Refunded">Refunded</option>
+          </select>
+          <button id="exportOrdersCsvBtn" class="action-btn">
+            <i class="fa-solid fa-file-csv"></i> Export Orders CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="admin-table-container">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Order ID &amp; Date</th>
+              <th>Customer &amp; Phone</th>
+              <th>Vehicle &amp; Items</th>
+              <th>Total &amp; Payment</th>
+              <th>Courier / AWB</th>
+              <th>Status</th>
+              <th style="text-align: right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminOrdersTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ================= VIEW 1C: BUSINESS ANALYTICS & PROFIT REPORT ================= -->
+    <div id="viewAnalytics" class="admin-view-panel" style="display: none;">
+      <div class="section-bar">
+        <div>
+          <h2 style="font-size: 1.4rem; font-weight: 800; color: var(--text-heading);">
+            <i class="fa-solid fa-chart-pie text-orange"></i> Business Analytics &amp; Net Profit Report
+          </h2>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">
+            Track actual revenue, COGS, shipping, gateway fees, ad spend, net profit margin, and storefront search telemetry.
+          </p>
+        </div>
+        <button id="exportProfitCsvBtn" class="action-btn" style="background: var(--primary); color: #fff;">
+          <i class="fa-solid fa-download"></i> Download Profit Report (CSV)
+        </button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Gross Order Revenue</div>
+          <div class="kpi-value" id="anGrossRevenue">₹0</div>
+          <div class="kpi-subtext" id="anOrdersSummary">0 Orders</div>
+        </div>
+        <div class="kpi-card gold">
+          <div class="kpi-label">Total Expenses (COGS + Ops)</div>
+          <div class="kpi-value" id="anTotalExpenses">₹0</div>
+          <div class="kpi-subtext" id="anExpenseBreakdown">COGS + Shipping + Gateway + Ads</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-label">Actual Net Profit</div>
+          <div class="kpi-value" id="anNetProfit">₹0</div>
+          <div class="kpi-subtext" id="anProfitMargin">0% Net Margin</div>
+        </div>
+        <div class="kpi-card blue">
+          <div class="kpi-label">Storefront Activity</div>
+          <div class="kpi-value" id="anSearchCount">0 Searches</div>
+          <div class="kpi-subtext" id="anCartAdds">0 Add-to-Carts • 0 Views</div>
+        </div>
+      </div>
+
+      <div class="page-card" style="margin-bottom: 24px;">
+        <h3 style="font-size: 1.05rem; color: var(--text-heading); margin-bottom: 12px;">
+          <i class="fa-solid fa-calculator text-orange"></i> Expense &amp; Fee Assumptions (Live Recalculation)
+        </h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Payment Gateway Fee (%)</label>
+            <input type="number" id="anGatewayPct" class="form-input" value="2.0" step="0.1">
+          </div>
+          <div class="form-group">
+            <label>Avg. Shipping Cost per Order (₹)</label>
+            <input type="number" id="anShippingPerOrder" class="form-input" value="120" step="10">
+          </div>
+          <div class="form-group">
+            <label>Marketing / Google Ads Spend (₹)</label>
+            <input type="number" id="anAdSpend" class="form-input" value="0" step="100">
+          </div>
+          <div class="form-group" style="align-self: flex-end;">
+            <button id="anRecalcBtn" class="action-btn" style="background: var(--primary); color: #fff; width: 100%; justify-content: center;">
+              Recalculate Net Profit
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-sync-grid">
+        <div class="page-card">
+          <h4 style="color: var(--text-heading); margin-bottom: 10px;"><i class="fa-solid fa-magnifying-glass text-orange"></i> Top Searched Terms &amp; OEMs</h4>
+          <ul id="anTopSearchesList" style="list-style: none; font-size: 0.86rem; color: var(--text-main); display: flex; flex-direction: column; gap: 6px;"></ul>
+        </div>
+        <div class="page-card">
+          <h4 style="color: var(--text-heading); margin-bottom: 10px;"><i class="fa-solid fa-car text-orange"></i> Top Searched Car Models</h4>
+          <ul id="anTopVehiclesList" style="list-style: none; font-size: 0.86rem; color: var(--text-main); display: flex; flex-direction: column; gap: 6px;"></ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= VIEW 1D: CUSTOMER & GARAGE CRM ================= -->
+    <div id="viewCustomers" class="admin-view-panel" style="display: none;">
+      <div class="section-bar">
+        <div>
+          <h2 style="font-size: 1.4rem; font-weight: 800; color: var(--text-heading);">
+            <i class="fa-solid fa-users text-orange"></i> Customer &amp; Garage CRM
+          </h2>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">
+            Centralized database of registered car owners, B2B workshops, saved vehicles, and lifetime spending.
+          </p>
+        </div>
+        <div class="search-wrapper" style="max-width: 320px; width: 100%;">
+          <input type="text" id="adminCustomerSearch" class="search-input" placeholder="Search name, phone, garage, GSTIN...">
+        </div>
+      </div>
+
+      <div class="admin-table-container">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Customer / Workshop</th>
+              <th>Contact</th>
+              <th>Account Type</th>
+              <th>Saved Vehicles</th>
+              <th>Orders</th>
+              <th>Total Spend</th>
+              <th>Joined</th>
+            </tr>
+          </thead>
+          <tbody id="adminCustomersTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ================= VIEW 1E: WEBSITE CMS & BRANDING ================= -->
+    <div id="viewCms" class="admin-view-panel" style="display: none;">
+      <div class="section-bar">
+        <div>
+          <h2 style="font-size: 1.4rem; font-weight: 800; color: var(--text-heading);">
+            <i class="fa-solid fa-sliders text-orange"></i> Website Content &amp; Contact CMS
+          </h2>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">
+            Edit storefront hero headlines, top notice banner, WhatsApp support number, email, and social media URLs without editing code.
+          </p>
+        </div>
+      </div>
+
+      <div class="page-card" style="max-width: 720px;">
+        <form id="cmsSettingsForm">
+          <div class="form-grid">
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label>Top Notice Delivery Text</label>
+              <input type="text" id="cmsNoticeText" class="form-input" placeholder="Pan-India Express Delivery in 48-72 Hours | 100% Genuine OEM Spares">
+            </div>
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label>Hero Main Headline</label>
+              <input type="text" id="cmsHeroTitle" class="form-input" placeholder="India's Smart Auto Parts Store for Every Indian Car">
+            </div>
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label>Hero Subtitle</label>
+              <input type="text" id="cmsHeroSubtitle" class="form-input" placeholder="Select your exact Car Brand, Model, Year & Fuel or search by OEM part number.">
+            </div>
+            <div class="form-group">
+              <label>WhatsApp Business Number (10-digit)</label>
+              <input type="tel" id="cmsWhatsapp" class="form-input" placeholder="9711120134" maxlength="10">
+            </div>
+            <div class="form-group">
+              <label>Support Email</label>
+              <input type="email" id="cmsEmail" class="form-input" placeholder="support@xeroparts.com">
+            </div>
+            <div class="form-group">
+              <label>Instagram URL</label>
+              <input type="url" id="cmsInstagram" class="form-input" placeholder="https://instagram.com/xeroparts">
+            </div>
+            <div class="form-group">
+              <label>YouTube URL</label>
+              <input type="url" id="cmsYoutube" class="form-input" placeholder="https://youtube.com/@xeroparts">
+            </div>
+          </div>
+          <div style="display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap;">
+            <button type="submit" class="action-btn" style="background: var(--primary); color: #fff;">
+              <i class="fa-solid fa-floppy-disk"></i> Save &amp; Publish Website Settings
+            </button>
+            <button type="button" id="cmsResetBtn" class="action-btn">Reset to Defaults</button>
+          </div>
+        </form>
       </div>
     </div>
 
@@ -653,6 +875,26 @@
             <div class="form-group">
               <label>OEM Part Number</label>
               <input type="text" id="prodOem" class="form-input" placeholder="e.g. 55810M68P00">
+            </div>
+
+            <div class="form-group">
+              <label>Subcategory</label>
+              <input type="text" id="prodSubcategory" class="form-input" placeholder="e.g. Brake Pads">
+            </div>
+
+            <div class="form-group">
+              <label>Manufacturer / Maker</label>
+              <input type="text" id="prodManufacturer" class="form-input" placeholder="e.g. Bosch, Valeo, Minda">
+            </div>
+
+            <div class="form-group">
+              <label>Compatible Years (e.g. 2015-2026)</label>
+              <input type="text" id="prodYears" class="form-input" placeholder="2015-2026">
+            </div>
+
+            <div class="form-group">
+              <label>Compatible Fuels (Comma separated)</label>
+              <input type="text" id="prodFuels" class="form-input" placeholder="Petrol, Diesel, CNG">
             </div>
 
             <div class="form-group">

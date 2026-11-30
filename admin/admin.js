@@ -11,6 +11,10 @@ const STORAGE_ADMIN_HASH = 'xp_admin_hash';
 const STORAGE_ADMIN_SESSION = 'xp_admin_auth_session';
 const STORAGE_PRODUCTS = 'xeroparts_products_v1';
 const STORAGE_PAGES = 'xeroparts_dynamic_pages_v1';
+const STORAGE_ORDERS = 'xeroparts_orders_v1';
+const STORAGE_CUSTOMERS = 'xeroparts_customers_v1';
+const STORAGE_ANALYTICS = 'xeroparts_analytics_v1';
+const STORAGE_SITE_CONFIG = 'xeroparts_site_config_v1';
 
 // Initial Sample Dynamic Pages
 const INITIAL_PAGES = [
@@ -92,6 +96,10 @@ const logoutBtn = document.getElementById('logoutBtn');
 const navTabs = document.querySelectorAll('.admin-nav-tab');
 const viewPanels = {
   viewProducts: document.getElementById('viewProducts'),
+  viewOrders: document.getElementById('viewOrders'),
+  viewAnalytics: document.getElementById('viewAnalytics'),
+  viewCustomers: document.getElementById('viewCustomers'),
+  viewCms: document.getElementById('viewCms'),
   viewPages: document.getElementById('viewPages'),
   viewSync: document.getElementById('viewSync'),
   viewSecurity: document.getElementById('viewSecurity')
@@ -347,8 +355,12 @@ window.openEditProduct = function(id) {
   document.getElementById('prodName').value = p.name;
   document.getElementById('prodCategory').value = p.category;
   document.getElementById('prodBrand').value = p.brand;
-  document.getElementById('prodModels').value = p.compatibleModels.join(', ');
+  document.getElementById('prodModels').value = (p.compatibleModels || []).join(', ');
   document.getElementById('prodOem').value = p.oemNumber || '';
+  document.getElementById('prodSubcategory').value = p.subcategory || '';
+  document.getElementById('prodManufacturer').value = p.manufacturer || '';
+  document.getElementById('prodYears').value = Array.isArray(p.compatibleYears) ? `${p.compatibleYears[0]}-${p.compatibleYears[1]}` : '';
+  document.getElementById('prodFuels').value = Array.isArray(p.compatibleFuels) ? p.compatibleFuels.join(', ') : '';
   document.getElementById('prodCost').value = p.costPrice || Math.round(p.price * 0.7);
   document.getElementById('prodPrice').value = p.price;
   document.getElementById('prodMrp').value = p.mrp || Math.round(p.price * 1.3);
@@ -382,11 +394,24 @@ productForm.addEventListener('submit', (e) => {
   const mrp = parseFloat(document.getElementById('prodMrp').value) || Math.round(price * 1.3);
   const stock = parseInt(document.getElementById('prodStock').value) || 0;
 
+  const rawYears = document.getElementById('prodYears').value.trim();
+  let parsedYears = undefined;
+  if (/^\d{4}\s*-\s*\d{4}$/.test(rawYears)) {
+    const parts = rawYears.split('-').map(n => parseInt(n.trim(), 10));
+    parsedYears = [Math.min(parts[0], parts[1]), Math.max(parts[0], parts[1])];
+  }
+  const rawFuels = document.getElementById('prodFuels').value.trim();
+  const parsedFuels = rawFuels ? rawFuels.split(',').map(s => s.trim()).filter(Boolean) : undefined;
+
   const prodData = {
     name: document.getElementById('prodName').value.trim(),
     category: document.getElementById('prodCategory').value,
+    subcategory: document.getElementById('prodSubcategory').value.trim() || undefined,
+    manufacturer: document.getElementById('prodManufacturer').value.trim() || undefined,
     brand: document.getElementById('prodBrand').value,
     compatibleModels: document.getElementById('prodModels').value.split(',').map(s => s.trim()).filter(Boolean),
+    compatibleYears: parsedYears,
+    compatibleFuels: parsedFuels,
     oemNumber: document.getElementById('prodOem').value.trim() || 'OEM-GEN-' + Math.floor(1000 + Math.random() * 9000),
     costPrice: cost,
     price: price,
@@ -646,7 +671,242 @@ document.getElementById('commitDirectToGhBtn').addEventListener('click', async (
   }
 });
 
-// ================= 7. NAVIGATION & TAB SWITCHING =================
+// ================= 7. ORDERS, ANALYTICS, CRM & CMS CONTROLLERS =================
+function getOrdersList() {
+  try {
+    const raw = localStorage.getItem(STORAGE_ORDERS);
+    return raw ? JSON.parse(raw) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveOrdersList(list) {
+  localStorage.setItem(STORAGE_ORDERS, JSON.stringify(list));
+}
+
+function renderAdminOrders() {
+  const tbody = document.getElementById('adminOrdersTbody');
+  if (!tbody) return;
+  const statusFilter = document.getElementById('adminOrderStatusFilter')?.value || 'all';
+  const orders = getOrdersList().filter(o => statusFilter === 'all' || (o.status || 'Confirmed') === statusFilter);
+
+  if (orders.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 36px; color: var(--text-muted);">No orders match this filter yet.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = orders.map(o => {
+    const st = o.status || 'Confirmed';
+    const badgeCls = st === 'Delivered' ? 'badge-green' : (st === 'Cancelled' || st === 'Refunded' ? 'badge-red' : 'badge-blue');
+    const itemsSummary = (o.items || []).map(i => `${i.name} (×${i.quantity})`).join(', ');
+    const waUpdateUrl = `https://wa.me/91${o.phone}?text=${encodeURIComponent(`Hello ${o.customerName}, your XeroParts Order ${o.id} status is now: *${st}*.${o.awb ? `\nTracking (${o.courier || 'Courier'}): ${o.awb}` : ''}`)}`;
+
+    return `
+      <tr>
+        <td>
+          <div style="font-family: monospace; font-weight: 800; color: var(--primary);">${o.id}</div>
+          <div style="font-size: 0.74rem; color: var(--text-muted);">${new Date(o.timestamp).toLocaleString('en-IN')}</div>
+        </td>
+        <td>
+          <div style="font-weight: 700; color: var(--text-heading);">${o.customerName}</div>
+          <div style="font-size: 0.78rem; color: var(--text-muted);">+91 ${o.phone}</div>
+        </td>
+        <td>
+          <div style="font-size: 0.8rem; font-weight: 600; color: var(--text-heading);">${o.vehicle || 'Standard'}</div>
+          <div style="font-size: 0.75rem; color: var(--text-muted); max-width: 240px;">${itemsSummary}</div>
+        </td>
+        <td>
+          <div style="font-weight: 800; color: var(--text-heading);">₹${(o.total || 0).toLocaleString('en-IN')}</div>
+          <div style="font-size: 0.74rem; color: var(--text-muted);">${(o.paymentMethod || 'UPI').toUpperCase()}</div>
+        </td>
+        <td>
+          <div style="font-size: 0.8rem;">${o.courier || 'Unassigned'}</div>
+          <div style="font-family: monospace; font-size: 0.75rem; color: var(--primary);">${o.awb || 'No AWB'}</div>
+        </td>
+        <td>
+          <select class="sort-select" style="padding: 4px 8px; font-size: 0.78rem;" onchange="window.updateOrderStatus('${o.id}', this.value)">
+            ${['Confirmed', 'Packed', 'Dispatched', 'Delivered', 'Cancelled', 'Refunded'].map(s => `<option value="${s}" ${st === s ? 'selected' : ''}>${s}</option>`).join('')}
+          </select>
+          <div style="margin-top:4px;"><span class="badge ${badgeCls}" style="font-size:0.65rem;">${st}</span></div>
+        </td>
+        <td style="text-align: right;">
+          <div style="display: inline-flex; gap: 6px;">
+            <button class="action-btn" style="padding: 5px 8px; font-size: 0.76rem;" onclick="window.setOrderTracking('${o.id}')" title="Add Courier & AWB">
+              <i class="fa-solid fa-barcode"></i> AWB
+            </button>
+            <a href="${waUpdateUrl}" target="_blank" class="action-btn" style="padding: 5px 8px; font-size: 0.76rem; background: #16a34a; color: #fff; border: none;" title="Send WhatsApp Status Update">
+              <i class="fa-brands fa-whatsapp"></i>
+            </a>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+window.updateOrderStatus = function(orderId, newStatus) {
+  const orders = getOrdersList();
+  const idx = orders.findIndex(o => o.id === orderId);
+  if (idx === -1) return;
+  orders[idx].status = newStatus;
+  saveOrdersList(orders);
+  renderAdminOrders();
+  renderAdminAnalytics();
+};
+
+window.setOrderTracking = function(orderId) {
+  const orders = getOrdersList();
+  const idx = orders.findIndex(o => o.id === orderId);
+  if (idx === -1) return;
+  const courier = prompt('Courier Partner (e.g. Shiprocket, Delhivery, BlueDart):', orders[idx].courier || 'Delhivery');
+  if (courier === null) return;
+  const awb = prompt('Enter AWB / Tracking Number:', orders[idx].awb || '');
+  if (awb === null) return;
+  orders[idx].courier = courier.trim();
+  orders[idx].awb = awb.trim();
+  if (awb.trim() && (orders[idx].status === 'Confirmed' || orders[idx].status === 'Packed')) {
+    orders[idx].status = 'Dispatched';
+  }
+  saveOrdersList(orders);
+  renderAdminOrders();
+};
+
+function renderAdminAnalytics() {
+  const orders = getOrdersList();
+  const activeOrders = orders.filter(o => o.status !== 'Cancelled' && o.status !== 'Refunded');
+  const gwPct = parseFloat(document.getElementById('anGatewayPct')?.value || 2.0) / 100;
+  const shipPerOrder = parseFloat(document.getElementById('anShippingPerOrder')?.value || 120);
+  const adSpend = parseFloat(document.getElementById('anAdSpend')?.value || 0);
+
+  let grossRevenue = 0;
+  let totalCogs = 0;
+  activeOrders.forEach(o => {
+    grossRevenue += (o.total || 0);
+    (o.items || []).forEach(item => {
+      const p = products.find(pr => pr.id === item.id);
+      const cp = p ? (p.costPrice || p.price * 0.7) : (item.price * 0.7);
+      totalCogs += cp * (item.quantity || 1);
+    });
+  });
+
+  const gwFees = Math.round(grossRevenue * gwPct);
+  const shippingCost = activeOrders.length * shipPerOrder;
+  const totalExpenses = Math.round(totalCogs + gwFees + shippingCost + adSpend);
+  const netProfit = Math.round(grossRevenue - totalExpenses);
+  const marginPct = grossRevenue > 0 ? ((netProfit / grossRevenue) * 100).toFixed(1) : '0.0';
+
+  const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  setTxt('anGrossRevenue', `₹${grossRevenue.toLocaleString('en-IN')}`);
+  setTxt('anOrdersSummary', `${activeOrders.length} Active / ${orders.length} Total Orders`);
+  setTxt('anTotalExpenses', `₹${totalExpenses.toLocaleString('en-IN')}`);
+  setTxt('anExpenseBreakdown', `COGS ₹${Math.round(totalCogs).toLocaleString('en-IN')} + Ship ₹${shippingCost} + Fee ₹${gwFees} + Ads ₹${adSpend}`);
+  setTxt('anNetProfit', `₹${netProfit.toLocaleString('en-IN')}`);
+  setTxt('anProfitMargin', `${marginPct}% Net Margin`);
+
+  // Telemetry from storefront
+  let telemetry = { searches: {}, vehicles: {}, cartAdds: 0, totalSearches: 0 };
+  try {
+    const raw = localStorage.getItem(STORAGE_ANALYTICS);
+    if (raw) telemetry = { ...telemetry, ...JSON.parse(raw) };
+  } catch (e) { /* ignore */ }
+
+  setTxt('anSearchCount', `${telemetry.totalSearches || 0} Searches`);
+  setTxt('anCartAdds', `${telemetry.cartAdds || 0} Add-to-Cart Actions`);
+
+  const renderTopList = (obj, elId, emptyMsg) => {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    const entries = Object.entries(obj || {}).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    if (entries.length === 0) {
+      el.innerHTML = `<li style="color:var(--text-muted);">${emptyMsg}</li>`;
+      return;
+    }
+    el.innerHTML = entries.map(([k, v]) => `<li style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border-color); padding-bottom:4px;"><span>${k}</span><strong>${v}×</strong></li>`).join('');
+  };
+
+  renderTopList(telemetry.searches, 'anTopSearchesList', 'No search queries recorded yet.');
+  renderTopList(telemetry.vehicles, 'anTopVehiclesList', 'No vehicle lookups recorded yet.');
+}
+
+function renderAdminCustomers() {
+  const tbody = document.getElementById('adminCustomersTbody');
+  if (!tbody) return;
+  const q = (document.getElementById('adminCustomerSearch')?.value || '').trim().toLowerCase();
+  let customers = [];
+  try {
+    const raw = localStorage.getItem(STORAGE_CUSTOMERS);
+    customers = raw ? JSON.parse(raw) : [];
+  } catch (e) { customers = []; }
+
+  const orders = getOrdersList();
+  const filtered = customers.filter(c => {
+    if (!q) return true;
+    return (c.name || '').toLowerCase().includes(q) ||
+      (c.phone || '').includes(q) ||
+      (c.garageName || '').toLowerCase().includes(q) ||
+      (c.gstin || '').toLowerCase().includes(q);
+  });
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 36px; color: var(--text-muted);">No registered customers found.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(c => {
+    const custOrders = orders.filter(o => o.customerId === c.id || o.phone === c.phone);
+    const totalSpend = custOrders.reduce((s, o) => s + (o.total || 0), 0);
+    const vehs = (c.savedVehicles || []).map(v => `${v.brand} ${v.model} (${v.year})`).join(', ') || 'None';
+    return `
+      <tr>
+        <td>
+          <div style="font-weight:700; color:var(--text-heading);">${c.name}</div>
+          ${c.garageName ? `<div style="font-size:0.75rem; color:var(--primary);">${c.garageName} ${c.gstin ? `(${c.gstin})` : ''}</div>` : ''}
+        </td>
+        <td>
+          <div>+91 ${c.phone}</div>
+          <div style="font-size:0.75rem; color:var(--text-muted);">${c.email || ''}</div>
+        </td>
+        <td>${c.isGarage ? '<span class="badge badge-orange">Garage B2B</span>' : '<span class="badge badge-blue">Car Owner</span>'}</td>
+        <td style="font-size:0.78rem; max-width:200px;">${vehs}</td>
+        <td><strong>${custOrders.length}</strong></td>
+        <td><strong style="color:#10b981;">₹${totalSpend.toLocaleString('en-IN')}</strong></td>
+        <td style="font-size:0.76rem; color:var(--text-muted);">${new Date(c.createdAt).toLocaleDateString('en-IN')}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function loadCmsSettings() {
+  let cfg = {};
+  try {
+    const raw = localStorage.getItem(STORAGE_SITE_CONFIG);
+    if (raw) cfg = JSON.parse(raw);
+  } catch (e) { /* ignore */ }
+  const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
+  setVal('cmsNoticeText', cfg.noticeText || 'Pan-India Express Delivery in 48-72 Hours | 100% Genuine OEM Spares');
+  setVal('cmsHeroTitle', cfg.heroTitle || "India's Smart Auto Parts Store for Every Indian Car");
+  setVal('cmsHeroSubtitle', cfg.heroSubtitle || 'Enter your vehicle registration number or select your car to instantly find genuine parts that 100% fit.');
+  setVal('cmsWhatsapp', cfg.whatsapp || '9711120134');
+  setVal('cmsEmail', cfg.email || 'support@xeroparts.com');
+  setVal('cmsInstagram', cfg.instagram || '');
+  setVal('cmsYoutube', cfg.youtube || '');
+}
+
+function downloadCsv(filename, rows) {
+  const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// ================= 8. NAVIGATION & TAB SWITCHING =================
 navTabs.forEach(tab => {
   tab.addEventListener('click', () => {
     navTabs.forEach(t => t.classList.remove('active'));
@@ -659,10 +919,14 @@ navTabs.forEach(tab => {
   });
 });
 
-// ================= 8. BOOTSTRAP =================
+// ================= 9. BOOTSTRAP =================
 function renderAll() {
   renderProducts();
   renderPages();
+  renderAdminOrders();
+  renderAdminAnalytics();
+  renderAdminCustomers();
+  loadCmsSettings();
 }
 
 function populateAdminCategorySelects() {
@@ -680,6 +944,47 @@ function init() {
   populateAdminCategorySelects();
   loginForm.addEventListener('submit', handleLogin);
   logoutBtn.addEventListener('click', handleLogout);
+
+  document.getElementById('adminOrderStatusFilter')?.addEventListener('change', renderAdminOrders);
+  document.getElementById('anRecalcBtn')?.addEventListener('click', renderAdminAnalytics);
+  document.getElementById('adminCustomerSearch')?.addEventListener('input', renderAdminCustomers);
+
+  document.getElementById('exportOrdersCsvBtn')?.addEventListener('click', () => {
+    const orders = getOrdersList();
+    const rows = [['OrderID', 'Customer', 'Phone', 'Vehicle', 'Total', 'Payment', 'Status', 'Courier', 'AWB', 'Date']];
+    orders.forEach(o => rows.push([o.id, o.customerName, o.phone, o.vehicle, o.total, o.paymentMethod, o.status || 'Confirmed', o.courier || '', o.awb || '', new Date(o.timestamp).toISOString()]));
+    downloadCsv(`xeroparts_orders_${Date.now()}.csv`, rows);
+  });
+
+  document.getElementById('exportProfitCsvBtn')?.addEventListener('click', () => {
+    const rows = [['ProductID', 'Name', 'Brand', 'CostPrice', 'SellingPrice', 'Stock', 'UnitMargin']];
+    products.forEach(p => {
+      const cp = p.costPrice || Math.round(p.price * 0.7);
+      rows.push([p.id, p.name, p.brand, cp, p.price, p.stock, p.price - cp]);
+    });
+    downloadCsv(`xeroparts_profit_catalog_${Date.now()}.csv`, rows);
+  });
+
+  document.getElementById('cmsSettingsForm')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const cfg = {
+      noticeText: document.getElementById('cmsNoticeText').value.trim(),
+      heroTitle: document.getElementById('cmsHeroTitle').value.trim(),
+      heroSubtitle: document.getElementById('cmsHeroSubtitle').value.trim(),
+      whatsapp: document.getElementById('cmsWhatsapp').value.trim(),
+      email: document.getElementById('cmsEmail').value.trim(),
+      instagram: document.getElementById('cmsInstagram').value.trim(),
+      youtube: document.getElementById('cmsYoutube').value.trim()
+    };
+    localStorage.setItem(STORAGE_SITE_CONFIG, JSON.stringify(cfg));
+    alert('Website CMS settings saved! Live storefront will reflect these updates immediately.');
+  });
+
+  document.getElementById('cmsResetBtn')?.addEventListener('click', () => {
+    localStorage.removeItem(STORAGE_SITE_CONFIG);
+    loadCmsSettings();
+    alert('Website CMS settings reset to defaults.');
+  });
 
   if (checkAuth()) {
     loadData();
