@@ -31,7 +31,6 @@
         <a href="https://wa.me/919711120134" target="_blank" style="color: #22c55e; font-weight: 700;"><i class="fa-brands fa-whatsapp"></i> WhatsApp Support: +91 97111 20134</a>
         <a href="page.html?slug=warranty-policy"><i class="fa-solid fa-shield-halved"></i> Warranty Policy</a>
         <a href="page.html?slug=garage-network"><i class="fa-solid fa-wrench"></i> Partner Garages</a>
-        <a href="admin/index.html" id="topAdminLink" target="_blank"><i class="fa-solid fa-lock"></i> Private Studio</a>
       </div>
     </div>
   </div>
@@ -119,12 +118,6 @@
           </div>
         </div>
 
-        <!-- Switch View: Store vs Owner Studio -->
-        <button id="toggleAdminViewBtn" class="action-btn admin-toggle">
-          <i class="fa-solid fa-gauge-high"></i>
-          <span id="adminToggleText">Owner Dashboard</span>
-        </button>
-
         <!-- Cart Button -->
         <button id="cartDrawerOpenBtn" class="action-btn">
           <i class="fa-solid fa-cart-shopping"></i>
@@ -160,42 +153,103 @@
           Enter your vehicle registration number to instantly find genuine parts that 100% fit your car.
         </p>
 
-        <!-- INDIAN VEHICLE NUMBER PLATE LOOKUP WIDGET -->
+        <!-- SMART VEHICLE SELECTOR & PLATE/OEM LOOKUP WIDGET -->
         <div class="number-plate-lookup-card">
-          <div class="plate-header">
-            <span class="plate-title">
-              <i class="fa-solid fa-car"></i> Find Parts For Your Exact Vehicle
-            </span>
-            <span class="badge badge-green"><i class="fa-solid fa-check"></i> Instant RTO Decoder</span>
+          <div class="vehicle-lookup-tabs">
+            <button type="button" class="lookup-tab-btn active" data-lookup-tab="smartSelector">
+              <i class="fa-solid fa-car"></i> Select Your Car (2006–2026)
+            </button>
+            <button type="button" class="lookup-tab-btn" data-lookup-tab="plateOemLookup">
+              <i class="fa-solid fa-barcode"></i> Reg. Number / OEM Part No.
+            </button>
           </div>
 
-          <form id="plateSearchForm" class="indian-number-plate">
-            <div class="ind-strip">
-              <div class="chakra"></div>
-              <span>IND</span>
+          <!-- TAB 1: CASCADING SMART VEHICLE SELECTOR -->
+          <div id="lookupTabSmartSelector" class="lookup-tab-panel">
+            <div class="plate-header">
+              <span class="plate-title">
+                <i class="fa-solid fa-car-side"></i> Find 100% Verified Compatible Parts For Your Vehicle
+              </span>
+              <span class="badge badge-green"><i class="fa-solid fa-database"></i> 2006–2026 India DB</span>
             </div>
-            <input 
-              type="text" 
-              id="vehicleNumberInput" 
-              class="plate-input-field" 
-              placeholder="MH 12 DE 4567" 
-              maxlength="14" 
-              autocomplete="off"
-            >
-            <button type="submit" class="plate-search-btn">
-              <i class="fa-solid fa-magnifying-glass"></i>
-              <span>Find My Car Parts</span>
-            </button>
-          </form>
 
-          <!-- Quick Sample Plates -->
-          <div class="plate-quick-samples">
-            <span>Try Sample Plates:</span>
-            <button type="button" class="sample-plate-btn" data-plate="MH12DE4567">MH12DE4567 (Tata Nexon)</button>
-            <button type="button" class="sample-plate-btn" data-plate="DL01AB1234">DL01AB1234 (Maruti Swift)</button>
-            <button type="button" class="sample-plate-btn" data-plate="HR26DQ1122">HR26DQ1122 (Hyundai Creta)</button>
-            <button type="button" class="sample-plate-btn" data-plate="KA05MN7890">KA05MN7890 (Mahindra Thar)</button>
-            <button type="button" class="sample-plate-btn" data-plate="UP16XY9999">UP16XY9999 (Toyota Fortuner)</button>
+            <form id="smartVehicleForm" class="smart-vehicle-grid">
+              <div class="veh-select-group">
+                <label for="vehBrandSelect">1. Car Brand</label>
+                <select id="vehBrandSelect" class="veh-select" required>
+                  <option value="">Select Brand...</option>
+                </select>
+              </div>
+              <div class="veh-select-group">
+                <label for="vehModelSelect">2. Car Model</label>
+                <select id="vehModelSelect" class="veh-select" disabled required>
+                  <option value="">Select Model...</option>
+                </select>
+              </div>
+              <div class="veh-select-group">
+                <label for="vehYearSelect">3. Year</label>
+                <select id="vehYearSelect" class="veh-select" disabled required>
+                  <option value="">Select Year...</option>
+                </select>
+              </div>
+              <div class="veh-select-group">
+                <label for="vehFuelSelect">4. Fuel Type</label>
+                <select id="vehFuelSelect" class="veh-select" disabled required>
+                  <option value="">Select Fuel...</option>
+                </select>
+              </div>
+              <div class="veh-select-group veh-engine-col">
+                <label for="vehEngineSelect">5. Engine & Variant</label>
+                <select id="vehEngineSelect" class="veh-select" disabled>
+                  <option value="">Select Engine...</option>
+                </select>
+              </div>
+              <div class="veh-select-action">
+                <button type="submit" id="applyVehicleBtn" class="plate-search-btn veh-submit-btn">
+                  <i class="fa-solid fa-magnifying-glass"></i>
+                  <span>Show Parts</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- TAB 2: VERIFIED PLATE / OEM PART NUMBER LOOKUP -->
+          <div id="lookupTabPlateOem" class="lookup-tab-panel" style="display: none;">
+            <div class="plate-header">
+              <span class="plate-title">
+                <i class="fa-solid fa-car"></i> Search by Verified Number Plate or OEM Part Number
+              </span>
+              <span class="badge badge-green"><i class="fa-solid fa-check"></i> Verified Lookup</span>
+            </div>
+
+            <form id="plateSearchForm" class="indian-number-plate">
+              <div class="ind-strip">
+                <div class="chakra"></div>
+                <span>IND</span>
+              </div>
+              <input 
+                type="text" 
+                id="vehicleNumberInput" 
+                class="plate-input-field" 
+                placeholder="MH 12 DE 4567" 
+                maxlength="18" 
+                autocomplete="off"
+              >
+              <button type="submit" class="plate-search-btn">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <span>Find My Car Parts</span>
+              </button>
+            </form>
+
+            <!-- Quick Sample Plates -->
+            <div class="plate-quick-samples">
+              <span>Verified Sample Plates:</span>
+              <button type="button" class="sample-plate-btn" data-plate="MH12DE4567">MH12DE4567 (Tata Nexon)</button>
+              <button type="button" class="sample-plate-btn" data-plate="DL01AB1234">DL01AB1234 (Maruti Swift)</button>
+              <button type="button" class="sample-plate-btn" data-plate="HR26DQ1122">HR26DQ1122 (Hyundai Creta)</button>
+              <button type="button" class="sample-plate-btn" data-plate="KA05MN7890">KA05MN7890 (Mahindra Thar)</button>
+              <button type="button" class="sample-plate-btn" data-plate="UP16XY9999">UP16XY9999 (Toyota Fortuner)</button>
+            </div>
           </div>
 
           <!-- Matched Car Active Banner -->
@@ -206,7 +260,7 @@
               </div>
               <div class="vehicle-detail-text">
                 <h3 id="matchedVehicleTitle">Tata Nexon 1.2L Revotron (2022 Petrol)</h3>
-                <p id="matchedVehicleSub">Reg: <span id="matchedVehiclePlate" style="font-weight: bold; color: var(--text-heading);">MH 12 DE 4567</span> | Showing all guaranteed fitment parts</p>
+                <p id="matchedVehicleSub">Selection: <span id="matchedVehiclePlate" style="font-weight: bold; color: var(--text-heading);">MH 12 DE 4567</span> | Showing verified compatible parts</p>
               </div>
             </div>
             <button id="clearVehicleBtn" class="clear-car-btn">
@@ -309,158 +363,6 @@
     </main>
   </div>
 
-  <!-- OWNER & ADMIN DASHBOARD VIEW -->
-  <section id="adminView" class="admin-section">
-    <div class="container">
-      
-      <!-- Admin Top Bar -->
-      <div class="admin-header-bar">
-        <div class="admin-title-area">
-          <h2><i class="fa-solid fa-chart-line text-orange"></i> XeroParts Studio & Profit Analytics</h2>
-          <p>Real-time inventory manager, profit margin analysis, transaction charges, and order alerts</p>
-        </div>
-        <div style="display: flex; gap: 10px;">
-          <button id="exportDataBtn" class="action-btn" title="Export current products to JSON">
-            <i class="fa-solid fa-file-arrow-down"></i> Export Catalog JSON
-          </button>
-          <button id="addNewPartModalBtn" class="action-btn" style="background: var(--primary); color: white;">
-            <i class="fa-solid fa-plus"></i> Add New Auto Part
-          </button>
-        </div>
-      </div>
-
-      <!-- KPI METRICS -->
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <div class="kpi-label">Total Store Revenue</div>
-          <div class="kpi-value" id="kpiTotalRevenue">₹0</div>
-          <div class="kpi-subtext"><i class="fa-solid fa-arrow-trend-up"></i> Live Sales Volume</div>
-        </div>
-        <div class="kpi-card green">
-          <div class="kpi-label">Estimated Net Profit</div>
-          <div class="kpi-value" id="kpiNetProfit">₹0</div>
-          <div class="kpi-subtext" id="kpiMarginPercent"><i class="fa-solid fa-coins"></i> Approx 28.5% Net Margin</div>
-        </div>
-        <div class="kpi-card blue">
-          <div class="kpi-label">Total Orders Placed</div>
-          <div class="kpi-value" id="kpiTotalOrders">0</div>
-          <div class="kpi-subtext"><i class="fa-solid fa-cart-check"></i> WhatsApp Alerts Sent</div>
-        </div>
-        <div class="kpi-card gold">
-          <div class="kpi-label">Total Catalog Parts & Units</div>
-          <div class="kpi-value" id="kpiTotalStockUnits">0 Units</div>
-          <div class="kpi-subtext" id="kpiLowStockWarning"><i class="fa-solid fa-box-open"></i> Live Stock Tracker</div>
-        </div>
-      </div>
-
-      <!-- Admin Sub Navigation Tabs -->
-      <div class="admin-subtabs">
-        <button class="admin-tab-btn active" data-tab="tabInventory">
-          <i class="fa-solid fa-boxes-stacked"></i> Inventory & Stock Manager
-        </button>
-        <button class="admin-tab-btn" data-tab="tabProfitFee">
-          <i class="fa-solid fa-calculator"></i> Profit & Charges Analyzer
-        </button>
-        <button class="admin-tab-btn" data-tab="tabOrders">
-          <i class="fa-solid fa-receipt"></i> Orders & WhatsApp Dispatches
-        </button>
-      </div>
-
-      <!-- TAB 1: INVENTORY & STOCK -->
-      <div id="tabInventory" class="admin-tab-content">
-        <div class="admin-table-container">
-          <table class="admin-table">
-            <thead>
-              <tr>
-                <th>Part ID</th>
-                <th>Product Name & Car</th>
-                <th>Category</th>
-                <th>Cost Price (₹)</th>
-                <th>Selling Price (₹)</th>
-                <th>Profit Margin</th>
-                <th>Stock Units</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="inventoryTableBody">
-              <!-- Dynamically populated stock items -->
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- TAB 2: PROFIT & CHARGES ANALYZER -->
-      <div id="tabProfitFee" class="admin-tab-content" style="display: none;">
-        <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 24px; margin-bottom: 24px;">
-          <h3 style="font-size: 1.15rem; color: var(--text-heading); margin-bottom: 14px;">
-            <i class="fa-solid fa-sliders text-orange"></i> Cost & Platform Fee Configuration
-          </h3>
-          <div class="form-grid">
-            <div class="form-group">
-              <label>Payment Gateway & Tech Fee (%)</label>
-              <input type="number" id="settingGatewayFee" class="form-input" value="2.0" step="0.1">
-            </div>
-            <div class="form-group">
-              <label>Packaging & Handling Charge (₹ per order)</label>
-              <input type="number" id="settingHandlingFee" class="form-input" value="80" step="10">
-            </div>
-            <div class="form-group">
-              <label>Estimated Courier / Shipping Cost (₹)</label>
-              <input type="number" id="settingShippingCost" class="form-input" value="120" step="10">
-            </div>
-            <div class="form-group" style="align-self: flex-end;">
-              <button id="recalculateProfitBtn" class="action-btn" style="background: var(--primary); color: white; width: 100%;">
-                <i class="fa-solid fa-calculator"></i> Recalculate Profit
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="admin-table-container">
-          <table class="admin-table">
-            <thead>
-              <tr>
-                <th>Part Details</th>
-                <th>Selling (MRP)</th>
-                <th>Cost Price</th>
-                <th>Gateway Fee (2%)</th>
-                <th>Net Profit Per Unit</th>
-                <th>Margin %</th>
-                <th>Potential Profit on Full Stock</th>
-              </tr>
-            </thead>
-            <tbody id="profitAnalysisTableBody">
-              <!-- Dynamically calculated -->
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- TAB 3: ORDERS & WHATSAPP LOGS -->
-      <div id="tabOrders" class="admin-tab-content" style="display: none;">
-        <div class="admin-table-container">
-          <table class="admin-table">
-            <thead>
-              <tr>
-                <th>Order ID</th>
-                <th>Customer</th>
-                <th>Phone</th>
-                <th>Vehicle</th>
-                <th>Total (₹)</th>
-                <th>Payment Mode</th>
-                <th>WhatsApp Alert</th>
-                <th>Time</th>
-              </tr>
-            </thead>
-            <tbody id="ordersTableBody">
-              <!-- Dynamically populated from localStorage -->
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-    </div>
-  </section>
 
   <!-- CART SLIDING DRAWER -->
   <div id="cartDrawerOverlay" class="cart-drawer-overlay"></div>
@@ -626,83 +528,6 @@
     </div>
   </div>
 
-  <!-- ADD NEW AUTO PART MODAL (FOR OWNER) -->
-  <div id="addPartModal" class="modal-overlay">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div class="modal-title">
-          <i class="fa-solid fa-plus-circle text-orange"></i> Add New Auto Part To Catalog
-        </div>
-        <button id="closeAddPartModalBtn" class="close-drawer-btn"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <div class="modal-body">
-        <form id="addNewPartForm">
-          <div class="form-grid">
-            <div class="form-group" style="grid-column: 1 / -1;">
-              <label>Part Name *</label>
-              <input type="text" id="newPartName" class="form-input" placeholder="e.g. Brembo High Carbon Front Brake Discs" required>
-            </div>
-            <div class="form-group">
-              <label>Category *</label>
-              <select id="newPartCategory" class="form-input" required>
-                <option value="brakes">Braking System</option>
-                <option value="engine">Engine & Transmission</option>
-                <option value="suspension">Suspension & Steering</option>
-                <option value="electrical">Electrical & Lighting</option>
-                <option value="filters">Filters & Fluids</option>
-                <option value="body">Body Parts</option>
-                <option value="ac">Cooling & AC</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>Car Brand *</label>
-              <select id="newPartBrand" class="form-input" required>
-                <option value="Maruti Suzuki">Maruti Suzuki</option>
-                <option value="Tata Motors">Tata Motors</option>
-                <option value="Hyundai">Hyundai</option>
-                <option value="Mahindra">Mahindra</option>
-                <option value="Toyota">Toyota</option>
-                <option value="Kia Motors">Kia Motors</option>
-                <option value="Honda">Honda</option>
-                <option value="All Brands">All Brands (Universal)</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>Compatible Models (Comma separated) *</label>
-              <input type="text" id="newPartModels" class="form-input" placeholder="e.g. Swift, Baleno, Dzire" required>
-            </div>
-            <div class="form-group">
-              <label>OEM Part Number</label>
-              <input type="text" id="newPartOem" class="form-input" placeholder="e.g. 55810M68P00">
-            </div>
-            <div class="form-group">
-              <label>Cost Price (₹) *</label>
-              <input type="number" id="newPartCost" class="form-input" placeholder="Your purchase cost" required>
-            </div>
-            <div class="form-group">
-              <label>Selling Price (₹) *</label>
-              <input type="number" id="newPartPrice" class="form-input" placeholder="Customer price" required>
-            </div>
-            <div class="form-group">
-              <label>Stock Quantity (Units) *</label>
-              <input type="number" id="newPartStock" class="form-input" placeholder="e.g. 25" required>
-            </div>
-            <div class="form-group" style="grid-column: 1 / -1;">
-              <label>Image URL</label>
-              <input type="url" id="newPartImage" class="form-input" placeholder="https://..." value="https://images.unsplash.com/photo-1486006920555-c77dce18193b?auto=format&fit=crop&w=600&q=80">
-            </div>
-            <div class="form-group" style="grid-column: 1 / -1;">
-              <label>Description</label>
-              <textarea id="newPartDesc" class="form-input" rows="2" placeholder="Brief technical specifications..."></textarea>
-            </div>
-          </div>
-          <button type="submit" class="btn-checkout" style="width: 100%; margin-top: 14px;">
-            <i class="fa-solid fa-check"></i> Save & Add to Live Inventory
-          </button>
-        </form>
-      </div>
-    </div>
-  </div>
 
   <!-- FOOTER -->
   <footer class="main-footer">
@@ -753,7 +578,6 @@
             <li><a href="tel:+919711120134"><i class="fa-solid fa-phone"></i> +91 97111 20134</a></li>
             <li><a href="https://wa.me/919711120134" target="_blank" style="color:#22c55e;"><i class="fa-brands fa-whatsapp"></i> WhatsApp: 97111 20134</a></li>
             <li><a href="mailto:support@xeroparts.com"><i class="fa-solid fa-envelope"></i> support@xeroparts.com</a></li>
-            <li><a href="admin/index.html" id="footerAdminLink" target="_blank"><i class="fa-solid fa-lock text-orange"></i> Private Admin Studio</a></li>
           </ul>
         </div>
       </div>

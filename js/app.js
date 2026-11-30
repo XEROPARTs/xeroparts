@@ -3,7 +3,13 @@
    ========================================================================== */
 
 import { INITIAL_PRODUCTS, INITIAL_BRANDS, CATEGORIES, VEHICLE_REGISTRY } from './data.js';
-import { initAdmin } from './admin.js';
+import {
+  getVehicleBrands,
+  getModelsForBrand,
+  getYearsForModel,
+  getFuelsForModelYear,
+  getEnginesForSelection
+} from './vehicles-db.js';
 
 // Application State
 let products = [];
@@ -171,76 +177,152 @@ const dynamicUpiQrImg = document.getElementById('dynamicUpiQrImg');
 const upiPayableAmount = document.getElementById('upiPayableAmount');
 const confirmOrderBtn = document.getElementById('confirmOrderBtn');
 
-// Admin View Toggle
-const toggleAdminViewBtn = document.getElementById('toggleAdminViewBtn');
-const storefrontView = document.getElementById('storefrontView');
-const adminView = document.getElementById('adminView');
-const adminToggleText = document.getElementById('adminToggleText');
-const topAdminLink = document.getElementById('topAdminLink');
-const footerAdminLink = document.getElementById('footerAdminLink');
 const homeLogo = document.getElementById('homeLogo');
 
-// Initialize Admin Controller
-const adminController = initAdmin(
-  () => products,
-  (newProds) => { products = newProds; saveProducts(); renderProducts(); },
-  () => getOrders(),
-  () => renderProducts()
-);
+// Smart Vehicle Selector Elements
+const vehBrandSelect = document.getElementById('vehBrandSelect');
+const vehModelSelect = document.getElementById('vehModelSelect');
+const vehYearSelect = document.getElementById('vehYearSelect');
+const vehFuelSelect = document.getElementById('vehFuelSelect');
+const vehEngineSelect = document.getElementById('vehEngineSelect');
+const smartVehicleForm = document.getElementById('smartVehicleForm');
+const matchedVehicleSub = document.getElementById('matchedVehicleSub');
 
-/* ================= VEHICLE NUMBER PLATE DECODER ================= */
-function lookupVehiclePlate(rawPlate) {
-  if (!rawPlate) return null;
-  const clean = rawPlate.replace(/[\s\-\.]/g, '').toUpperCase();
-  
-  // Exact match from registry
+/* ================= VERIFIED VEHICLE LOOKUP & SMART SELECTOR ================= */
+function initSmartVehicleSelector() {
+  if (!vehBrandSelect) return;
+  const allBrands = getVehicleBrands();
+  vehBrandSelect.innerHTML = '<option value="">Select Brand...</option>' +
+    allBrands.map(b => `<option value="${b.brand}">${b.brand}</option>`).join('');
+
+  vehBrandSelect.addEventListener('change', () => {
+    const brand = vehBrandSelect.value;
+    vehModelSelect.innerHTML = '<option value="">Select Model...</option>';
+    vehYearSelect.innerHTML = '<option value="">Select Year...</option>';
+    vehFuelSelect.innerHTML = '<option value="">Select Fuel...</option>';
+    vehEngineSelect.innerHTML = '<option value="">Select Engine...</option>';
+    vehYearSelect.disabled = true;
+    vehFuelSelect.disabled = true;
+    vehEngineSelect.disabled = true;
+
+    if (!brand) {
+      vehModelSelect.disabled = true;
+      return;
+    }
+    const models = getModelsForBrand(brand);
+    vehModelSelect.innerHTML = '<option value="">Select Model...</option>' +
+      models.map(m => `<option value="${m.name}">${m.name} (${m.years[0]}–${m.years[1]})</option>`).join('');
+    vehModelSelect.disabled = false;
+  });
+
+  vehModelSelect.addEventListener('change', () => {
+    const brand = vehBrandSelect.value;
+    const model = vehModelSelect.value;
+    vehYearSelect.innerHTML = '<option value="">Select Year...</option>';
+    vehFuelSelect.innerHTML = '<option value="">Select Fuel...</option>';
+    vehEngineSelect.innerHTML = '<option value="">Select Engine...</option>';
+    vehFuelSelect.disabled = true;
+    vehEngineSelect.disabled = true;
+
+    if (!model) {
+      vehYearSelect.disabled = true;
+      return;
+    }
+    const years = getYearsForModel(brand, model);
+    vehYearSelect.innerHTML = '<option value="">Select Year...</option>' +
+      years.map(y => `<option value="${y}">${y}</option>`).join('');
+    vehYearSelect.disabled = false;
+  });
+
+  vehYearSelect.addEventListener('change', () => {
+    const brand = vehBrandSelect.value;
+    const model = vehModelSelect.value;
+    const year = vehYearSelect.value;
+    vehFuelSelect.innerHTML = '<option value="">Select Fuel...</option>';
+    vehEngineSelect.innerHTML = '<option value="">Select Engine...</option>';
+    vehEngineSelect.disabled = true;
+
+    if (!year) {
+      vehFuelSelect.disabled = true;
+      return;
+    }
+    const fuels = getFuelsForModelYear(brand, model, year);
+    vehFuelSelect.innerHTML = '<option value="">Select Fuel...</option>' +
+      fuels.map(f => `<option value="${f}">${f}</option>`).join('');
+    vehFuelSelect.disabled = false;
+  });
+
+  vehFuelSelect.addEventListener('change', () => {
+    const brand = vehBrandSelect.value;
+    const model = vehModelSelect.value;
+    const year = vehYearSelect.value;
+    const fuel = vehFuelSelect.value;
+    vehEngineSelect.innerHTML = '<option value="">All Compatible Engines</option>';
+
+    if (!fuel) {
+      vehEngineSelect.disabled = true;
+      return;
+    }
+    const engines = getEnginesForSelection(brand, model, year, fuel);
+    vehEngineSelect.innerHTML = engines.map(e =>
+      `<option value="${e.label}">${e.label}${e.code ? ` [${e.code}]` : ''}</option>`
+    ).join('');
+    vehEngineSelect.disabled = false;
+  });
+}
+
+function switchLookupTab(tabName) {
+  document.querySelectorAll('.lookup-tab-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.lookupTab === tabName);
+  });
+  const smartPanel = document.getElementById('lookupTabSmartSelector');
+  const platePanel = document.getElementById('lookupTabPlateOem');
+  if (smartPanel) smartPanel.style.display = tabName === 'smartSelector' ? 'block' : 'none';
+  if (platePanel) platePanel.style.display = tabName === 'plateOemLookup' ? 'block' : 'none';
+}
+
+function lookupVehiclePlate(rawInput) {
+  if (!rawInput) return null;
+  const clean = rawInput.replace(/[\s\-\.]/g, '').toUpperCase();
+
+  // 1. Check exact match in verified VEHICLE_REGISTRY
   if (VEHICLE_REGISTRY[clean]) {
-    return { ...VEHICLE_REGISTRY[clean], plate: clean };
+    return { ...VEHICLE_REGISTRY[clean], plate: clean, type: 'plate' };
   }
 
-  // Dynamic Indian State & RTO intelligent detection
+  // 2. Check if customer entered an OEM Part Number instead of a plate
+  const oemMatch = products.find(p =>
+    p.oemNumber && p.oemNumber.replace(/[\s\-]/g, '').toUpperCase() === clean
+  );
+  if (oemMatch) {
+    return { type: 'oem', oemQuery: rawInput.trim() };
+  }
+
+  // 3. Identify RTO state code if valid Indian plate format, but NEVER fabricate a car model
   const stateCode = clean.substring(0, 2);
   const stateMap = {
     'DL': 'Delhi NCR', 'MH': 'Maharashtra', 'HR': 'Haryana', 'UP': 'Uttar Pradesh',
     'KA': 'Karnataka', 'TN': 'Tamil Nadu', 'GJ': 'Gujarat', 'RJ': 'Rajasthan',
-    'PB': 'Punjab', 'WB': 'West Bengal', 'TS': 'Telangana', 'KL': 'Kerala'
+    'PB': 'Punjab', 'WB': 'West Bengal', 'TS': 'Telangana', 'KL': 'Kerala',
+    'AP': 'Andhra Pradesh', 'MP': 'Madhya Pradesh', 'BR': 'Bihar', 'OD': 'Odisha',
+    'CH': 'Chandigarh', 'GA': 'Goa', 'UK': 'Uttarakhand', 'JH': 'Jharkhand'
   };
-
-  const stateName = stateMap[stateCode] || 'India (RTO Verified)';
-  // Heuristic model assignment for uncataloged plates so ANY number plate works!
-  const fallbackModels = [
-    { brand: 'Tata Motors', model: 'Nexon 1.2L Revotron', year: 2023, fuel: 'Petrol' },
-    { brand: 'Maruti Suzuki', model: 'Swift 1.2L DualJet', year: 2022, fuel: 'Petrol' },
-    { brand: 'Hyundai', model: 'Creta 1.5L CRDi', year: 2023, fuel: 'Diesel' },
-    { brand: 'Mahindra', model: 'Thar 2.2L mHawk', year: 2022, fuel: 'Diesel' },
-    { brand: 'Toyota', model: 'Innova Crysta 2.4L', year: 2021, fuel: 'Diesel' }
-  ];
-  
-  // Hash the number string to deterministically pick a realistic model
-  let hash = 0;
-  for (let i = 0; i < clean.length; i++) hash += clean.charCodeAt(i);
-  const pick = fallbackModels[hash % fallbackModels.length];
-
-  return {
-    plate: clean,
-    brand: pick.brand,
-    model: pick.model,
-    year: pick.year,
-    fuel: pick.fuel,
-    rtoRegion: stateName
-  };
+  const rtoState = stateMap[stateCode] || null;
+  return { type: 'unverified', plate: clean, rtoState };
 }
 
 function setVehicleFilter(vehicle) {
   activeVehicle = vehicle;
   if (vehicle) {
-    matchedVehicleTitle.textContent = `${vehicle.brand} ${vehicle.model} (${vehicle.year} ${vehicle.fuel})`;
-    matchedVehiclePlate.textContent = vehicle.plate;
+    const summaryParts = [vehicle.brand, vehicle.model, vehicle.year, vehicle.fuel, vehicle.engine].filter(Boolean);
+    matchedVehicleTitle.textContent = summaryParts.join(' • ');
+    const badgeLabel = vehicle.plate ? `Reg: ${vehicle.plate}` : `${vehicle.year} ${vehicle.fuel}`;
+    if (matchedVehiclePlate) matchedVehiclePlate.textContent = badgeLabel;
     vehicleMatchBanner.style.display = 'flex';
-    vehicleNumberInput.value = vehicle.plate;
+    if (vehicle.plate && vehicleNumberInput) vehicleNumberInput.value = vehicle.plate;
   } else {
     vehicleMatchBanner.style.display = 'none';
-    vehicleNumberInput.value = '';
+    if (vehicleNumberInput) vehicleNumberInput.value = '';
   }
   renderProducts();
 }
@@ -320,12 +402,25 @@ function renderProducts() {
     // 2. Brand Filter
     if (activeBrand && p.brand !== activeBrand && p.brand !== 'All Brands') return false;
 
-    // 3. Vehicle Plate / RC Match
+    // 3. Verified Vehicle Compatibility Match
     const compatModels = Array.isArray(p.compatibleModels) ? p.compatibleModels : [];
     if (activeVehicle) {
-      const modelPartMatch = compatModels.some(m => activeVehicle.model.toLowerCase().includes(m.toLowerCase()));
-      const brandMatch = p.brand === activeVehicle.brand || p.brand === 'All Brands';
-      if (!modelPartMatch && !brandMatch) return false;
+      const isUniversal = p.brand === 'All Brands';
+      const brandMatch = p.brand === activeVehicle.brand;
+      const vehModelLower = activeVehicle.model.toLowerCase();
+      const modelPartMatch = compatModels.some(m => {
+        const mLow = m.toLowerCase();
+        return vehModelLower.includes(mLow) || mLow.includes(vehModelLower);
+      });
+      if (!isUniversal && !(brandMatch && modelPartMatch)) return false;
+
+      if (!isUniversal && Array.isArray(p.compatibleYears) && activeVehicle.year) {
+        const yr = parseInt(activeVehicle.year, 10);
+        if (yr < p.compatibleYears[0] || yr > p.compatibleYears[1]) return false;
+      }
+      if (!isUniversal && Array.isArray(p.compatibleFuels) && activeVehicle.fuel) {
+        if (!p.compatibleFuels.includes(activeVehicle.fuel)) return false;
+      }
     }
 
     // 4. In-Stock Filter
@@ -697,22 +792,56 @@ ${itemsText}
 
   // Re-render
   renderProducts();
-  adminController.renderAdminDashboard();
 }
 
 /* ================= EVENT LISTENERS ================= */
 function setupEventListeners() {
-  // Number plate search
+  // Lookup Mode Tabs
+  document.querySelectorAll('.lookup-tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchLookupTab(btn.dataset.lookupTab));
+  });
+
+  // Cascading Smart Vehicle Selector Form
+  if (smartVehicleForm) {
+    smartVehicleForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const brand = vehBrandSelect.value;
+      const model = vehModelSelect.value;
+      const year = parseInt(vehYearSelect.value, 10);
+      const fuel = vehFuelSelect.value;
+      const engine = vehEngineSelect.value;
+      if (!brand || !model || !year || !fuel) {
+        alert('Please select your Car Brand, Model, Year, and Fuel Type.');
+        return;
+      }
+      setVehicleFilter({ brand, model, year, fuel, engine });
+      document.getElementById('productsGrid')?.scrollIntoView({ behavior: 'smooth' });
+    });
+  }
+
+  // Verified Plate / OEM lookup
   plateSearchForm.addEventListener('submit', (e) => {
     e.preventDefault();
     const val = vehicleNumberInput.value.trim();
     if (!val) {
-      alert('Please enter a vehicle registration number (e.g. MH 12 DE 4567)');
+      alert('Please enter a verified vehicle registration number (e.g. MH 12 DE 4567) or OEM part number.');
       return;
     }
-    const matched = lookupVehiclePlate(val);
-    if (matched) {
-      setVehicleFilter(matched);
+    const result = lookupVehiclePlate(val);
+    if (!result) return;
+
+    if (result.type === 'oem') {
+      globalSearchInput.value = result.oemQuery;
+      setVehicleFilter(null);
+      document.getElementById('productsGrid')?.scrollIntoView({ behavior: 'smooth' });
+    } else if (result.type === 'unverified') {
+      const rtoNote = result.rtoState ? ` (${result.rtoState} RTO detected)` : '';
+      alert(`Registration "${result.plate}"${rtoNote} is not in our verified offline plate registry yet.\n\nTo ensure 100% accurate fitment without guessing, please select your exact Brand, Model, Year & Fuel Type.`);
+      switchLookupTab('smartSelector');
+      vehBrandSelect?.focus();
+    } else {
+      setVehicleFilter(result);
+      document.getElementById('productsGrid')?.scrollIntoView({ behavior: 'smooth' });
     }
   });
 
@@ -836,30 +965,9 @@ function setupEventListeners() {
   // Confirm Order Button
   confirmOrderBtn.addEventListener('click', handleOrderPlacement);
 
-  // Toggle View between Storefront and Owner Admin Studio
-  function toggleAdminView(showAdmin) {
-    if (showAdmin) {
-      storefrontView.style.display = 'none';
-      adminView.classList.add('active');
-      adminToggleText.textContent = 'Storefront View';
-      adminController.renderAdminDashboard();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else {
-      storefrontView.style.display = 'block';
-      adminView.classList.remove('active');
-      adminToggleText.textContent = 'Owner Dashboard';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  }
-
-  toggleAdminViewBtn.addEventListener('click', () => {
-    // Open the private password-protected studio in a new tab
-    window.open('admin/index.html', '_blank');
-  });
-
   homeLogo.addEventListener('click', (e) => {
     e.preventDefault();
-    toggleAdminView(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 }
 
@@ -867,12 +975,12 @@ function setupEventListeners() {
 function init() {
   initTheme();
   loadData();
+  initSmartVehicleSelector();
   renderCategories();
   renderBrands();
   renderProducts();
   updateCartUI();
   setupEventListeners();
-  adminController.renderAdminDashboard();
 }
 
 window.addEventListener('DOMContentLoaded', init);

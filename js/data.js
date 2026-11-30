@@ -4,14 +4,20 @@
    ========================================================================== */
 
 export const INITIAL_BRANDS = [
-  { id: 'maruti', name: 'Maruti Suzuki', logo: '🚗', popularModels: ['Swift', 'Baleno', 'Brezza', 'Dzire', 'Ertiga'] },
+  { id: 'maruti', name: 'Maruti Suzuki', logo: '🚗', popularModels: ['Swift', 'Baleno', 'Brezza', 'Dzire', 'Ertiga', 'Wagon R'] },
+  { id: 'hyundai', name: 'Hyundai', logo: '🚙', popularModels: ['Creta', 'Venue', 'i20', 'Verna', 'Grand i10', 'Exter'] },
   { id: 'tata', name: 'Tata Motors', logo: '🚘', popularModels: ['Nexon', 'Punch', 'Harrier', 'Safari', 'Altroz', 'Tiago'] },
-  { id: 'hyundai', name: 'Hyundai', logo: '🚙', popularModels: ['Creta', 'Venue', 'i20', 'Verna', 'Tucson'] },
-  { id: 'mahindra', name: 'Mahindra', logo: '🛻', popularModels: ['Thar', 'Scorpio-N', 'XUV700', 'Bolero', 'XUV300'] },
-  { id: 'toyota', name: 'Toyota', logo: '🚐', popularModels: ['Fortuner', 'Innova Crysta', 'Innova Hycross', 'Glanza', 'Urban Cruiser'] },
-  { id: 'kia', name: 'Kia Motors', logo: '⚡', popularModels: ['Seltos', 'Sonet', 'Carens', 'EV6'] },
-  { id: 'honda', name: 'Honda', logo: '🏎️', popularModels: ['City', 'Amaze', 'Elevate'] },
-  { id: 'volkswagen', name: 'Volkswagen / Skoda', logo: '🇩🇪', popularModels: ['Virtus', 'Taigun', 'Slavia', 'Kushaq'] }
+  { id: 'mahindra', name: 'Mahindra', logo: '🛻', popularModels: ['Thar', 'Scorpio-N', 'XUV700', 'Bolero', 'XUV 3XO'] },
+  { id: 'toyota', name: 'Toyota', logo: '🚐', popularModels: ['Fortuner', 'Innova Crysta', 'Innova Hycross', 'Glanza', 'Hyryder'] },
+  { id: 'kia', name: 'Kia', logo: '⚡', popularModels: ['Seltos', 'Sonet', 'Carens', 'Carnival', 'EV6'] },
+  { id: 'honda', name: 'Honda', logo: '🏎️', popularModels: ['City', 'Amaze', 'Elevate', 'Jazz', 'WR-V'] },
+  { id: 'volkswagen', name: 'Volkswagen', logo: '🇩🇪', popularModels: ['Virtus', 'Taigun', 'Polo', 'Vento', 'Tiguan'] },
+  { id: 'skoda', name: 'Skoda', logo: '🛡️', popularModels: ['Slavia', 'Kushaq', 'Rapid', 'Octavia', 'Kodiaq'] },
+  { id: 'renault', name: 'Renault', logo: '🔷', popularModels: ['Kwid', 'Triber', 'Kiger', 'Duster'] },
+  { id: 'nissan', name: 'Nissan', logo: '🔘', popularModels: ['Magnite', 'Micra', 'Sunny', 'Kicks'] },
+  { id: 'ford', name: 'Ford', logo: '🔵', popularModels: ['EcoSport', 'Figo', 'Aspire', 'Endeavour'] },
+  { id: 'mg', name: 'MG Motor', logo: '🛑', popularModels: ['Hector', 'Astor', 'ZS EV', 'Comet EV'] },
+  { id: 'jeep', name: 'Jeep', logo: '🏔️', popularModels: ['Compass', 'Meridian'] }
 ];
 
 export const CATEGORIES = [
@@ -32,8 +38,8 @@ export const VEHICLE_REGISTRY = {
   'HR26DQ1122': { brand: 'Hyundai', model: 'Creta 1.5L CRDi', year: 2023, fuel: 'Diesel', engine: '1493 cc', variant: 'SX (O)' },
   'KA05MN7890': { brand: 'Mahindra', model: 'Thar 4x4 2.2L mHawk', year: 2023, fuel: 'Diesel', engine: '2184 cc', variant: 'LX Hard Top' },
   'UP16XY9999': { brand: 'Toyota', model: 'Fortuner 2.8L 4x4', year: 2022, fuel: 'Diesel', engine: '2755 cc', variant: 'Legender' },
-  'GJ01BB3344': { brand: 'Kia Motors', model: 'Seltos 1.5L Turbo', year: 2023, fuel: 'Petrol', engine: '1482 cc', variant: 'GTX Plus' },
-  'RJ14CD5566': { brand: 'Honda', model: 'City 5th Gen 1.5L i-VTEC', year: 2021, fuel: 'Petrol', engine: '1498 cc', variant: 'ZX' }
+  'GJ01BB3344': { brand: 'Kia', model: 'Seltos', year: 2023, fuel: 'Petrol', engine: '1.5L T-GDi Turbo Petrol', variant: 'GTX Plus' },
+  'RJ14CD5566': { brand: 'Honda', model: 'City', year: 2021, fuel: 'Petrol', engine: '1.5L i-VTEC Petrol', variant: 'ZX' }
 };
 
 // Initial comprehensive parts catalog with OEM numbers, cost price, selling price, warranty, stock
@@ -44,6 +50,8 @@ export const INITIAL_PRODUCTS = [
     category: 'brakes',
     brand: 'Maruti Suzuki',
     compatibleModels: ['Swift', 'Baleno', 'Dzire', 'Ertiga'],
+    compatibleYears: [2011, 2026],
+    compatibleFuels: ['Petrol', 'Diesel', 'CNG'],
     oemNumber: '55810M68P00',
     price: 1399,
     costPrice: 920,
@@ -62,6 +70,8 @@ export const INITIAL_PRODUCTS = [
     category: 'engine',
     brand: 'Tata Motors',
     compatibleModels: ['Nexon', 'Altroz', 'Punch'],
+    compatibleYears: [2017, 2026],
+    compatibleFuels: ['Petrol', 'Diesel'],
     oemNumber: 'TAT-2871254001',
     price: 4850,
     costPrice: 3400,
@@ -79,7 +89,9 @@ export const INITIAL_PRODUCTS = [
     name: 'NGK Laser Iridium Spark Plugs (Pack of 4)',
     category: 'engine',
     brand: 'Hyundai',
-    compatibleModels: ['Creta', 'Venue', 'i20', 'Verna'],
+    compatibleModels: ['Creta', 'Venue', 'i20 / Elite i20 / i20 N Line', 'Verna', 'i20'],
+    compatibleYears: [2014, 2026],
+    compatibleFuels: ['Petrol', 'CNG'],
     oemNumber: '18846-10060',
     price: 2199,
     costPrice: 1450,
@@ -97,7 +109,9 @@ export const INITIAL_PRODUCTS = [
     name: 'Monroe Gas-Magnum Heavy-Duty Front Shock Absorbers (Pair)',
     category: 'suspension',
     brand: 'Mahindra',
-    compatibleModels: ['Thar', 'Scorpio-N', 'Bolero'],
+    compatibleModels: ['Thar / Thar Roxx', 'Scorpio / Scorpio Classic / Scorpio-N', 'Bolero / Bolero Neo', 'Thar', 'Scorpio-N', 'Bolero'],
+    compatibleYears: [2010, 2026],
+    compatibleFuels: ['Petrol', 'Diesel'],
     oemNumber: '0403CA0101N',
     price: 5499,
     costPrice: 3900,
@@ -152,6 +166,8 @@ export const INITIAL_PRODUCTS = [
     category: 'filters',
     brand: 'Maruti Suzuki',
     compatibleModels: ['Swift', 'Baleno', 'Dzire', 'Brezza'],
+    compatibleYears: [2015, 2026],
+    compatibleFuels: ['Petrol', 'Diesel', 'CNG'],
     oemNumber: '95861M68P00',
     price: 899,
     costPrice: 480,
@@ -169,7 +185,9 @@ export const INITIAL_PRODUCTS = [
     name: 'Toyota Genuine Front Brake Discs / Rotors (Pair)',
     category: 'brakes',
     brand: 'Toyota',
-    compatibleModels: ['Fortuner', 'Innova Crysta', 'Innova Hycross'],
+    compatibleModels: ['Fortuner', 'Innova / Innova Crysta', 'Innova Crysta', 'Innova Hycross'],
+    compatibleYears: [2016, 2026],
+    compatibleFuels: ['Petrol', 'Diesel', 'Hybrid'],
     oemNumber: '43512-0K090',
     price: 4990,
     costPrice: 3500,
@@ -206,6 +224,8 @@ export const INITIAL_PRODUCTS = [
     category: 'ac',
     brand: 'Tata Motors',
     compatibleModels: ['Nexon', 'Harrier', 'Punch'],
+    compatibleYears: [2017, 2026],
+    compatibleFuels: ['Petrol', 'Diesel'],
     oemNumber: 'SUB-RAD-TT-NEX21',
     price: 3799,
     costPrice: 2650,
@@ -223,7 +243,9 @@ export const INITIAL_PRODUCTS = [
     name: 'Minda Electric Power Window Switch & Motor Kit',
     category: 'electrical',
     brand: 'Mahindra',
-    compatibleModels: ['Thar', 'Scorpio-N', 'XUV700'],
+    compatibleModels: ['Thar / Thar Roxx', 'Scorpio / Scorpio Classic / Scorpio-N', 'XUV700', 'Thar', 'Scorpio-N'],
+    compatibleYears: [2020, 2026],
+    compatibleFuels: ['Petrol', 'Diesel'],
     oemNumber: 'MND-EPW-7741',
     price: 1850,
     costPrice: 1200,
