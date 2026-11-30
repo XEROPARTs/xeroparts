@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title id="prodDocTitle">Product Details | XeroParts India</title>
+  <meta id="prodMetaDesc" name="description" content="Genuine OEM & OES spare parts with verified vehicle compatibility at XeroParts India.">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+  <link rel="shortcut icon" href="favicon.ico">
+  <link rel="apple-touch-icon" href="assets/images/favicon.png">
+
+  <!-- FontAwesome & Google Fonts -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- TOP NOTICE BAR -->
+  <div class="top-notice-bar">
+    <div class="container top-notice-content">
+      <div>
+        <span class="speed-banner-tag"><span class="speed-stripes">//////</span> FAST &bull; RELIABLE &bull; GENUINE</span> Pan-India Express Delivery in 48-72 Hours | 100% Genuine OEM Spares
+      </div>
+      <div class="top-notice-links">
+        <a href="https://wa.me/919711120134" target="_blank" style="color: #22c55e; font-weight: 700;"><i class="fa-brands fa-whatsapp"></i> WhatsApp Support: +91 97111 20134</a>
+        <a href="page.html?slug=warranty-policy"><i class="fa-solid fa-shield-halved"></i> Warranty Policy</a>
+        <a href="index.html"><i class="fa-solid fa-store"></i> All Auto Parts</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN HEADER -->
+  <header class="main-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-logo" title="XeroParts - Fast • Reliable • Genuine">
+        <img src="assets/images/logo.png" alt="Xeroparts" class="main-brand-logo-img">
+      </a>
+
+      <div class="header-actions">
+        <a href="index.html" class="action-btn">
+          <i class="fa-solid fa-arrow-left"></i> <span>Back to Store</span>
+        </a>
+        <a href="index.html?openCart=1" class="action-btn">
+          <i class="fa-solid fa-cart-shopping"></i>
+          <span>Cart</span>
+          <span id="prodPageCartBadge" class="cart-badge">0</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- PRODUCT DETAIL MAIN -->
+  <main class="container" style="padding: 28px 20px 60px;">
+    <div id="prodBreadcrumbs" class="prod-breadcrumbs">
+      <a href="index.html">Home</a>
+      <i class="fa-solid fa-chevron-right"></i>
+      <span id="crumbCategory">Auto Parts</span>
+      <i class="fa-solid fa-chevron-right"></i>
+      <span id="crumbName" style="color: var(--primary); font-weight: 600;">Loading...</span>
+    </div>
+
+    <div id="productDetailRoot" class="product-detail-layout">
+      <!-- Populated by js/product.js -->
+    </div>
+
+    <!-- RELATED COMPATIBLE PRODUCTS -->
+    <section id="relatedSection" style="margin-top: 50px; display: none;">
+      <div class="section-title-wrap">
+        <h2 class="section-heading"><i class="fa-solid fa-cubes"></i> Related &amp; Alternative <span>Compatible Parts</span></h2>
+      </div>
+      <div id="relatedProductsGrid" class="products-grid"></div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="main-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <div>© 2026 XeroParts Technologies India. All Rights Reserved.</div>
+        <div>
+          <a href="tel:+919711120134" style="margin-right: 16px;"><i class="fa-solid fa-phone"></i> +91 97111 20134</a>
+          <a href="index.html" style="color: var(--primary);">Return to Storefront</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="js/product.js"></script>
+</body>
+</html>

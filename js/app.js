@@ -15,14 +15,18 @@ import {
 let products = [];
 let brands = [...INITIAL_BRANDS];
 let cart = [];
+let wishlist = [];
 let activeCategory = 'all';
+let activeSubcategory = null;
+let wishlistOnly = false;
 let activeBrand = null;
-let activeVehicle = null; // { plate, brand, model, year, fuel }
+let activeVehicle = null; // { plate, brand, model, year, fuel, engine }
 let selectedPaymentMethod = 'upi';
 
 // Storage keys
 const STORAGE_PRODUCTS = 'xeroparts_products_v1';
 const STORAGE_CART = 'xeroparts_cart_v1';
+const STORAGE_WISHLIST = 'xeroparts_wishlist_v1';
 const STORAGE_ORDERS = 'xeroparts_orders_v1';
 const STORAGE_THEME = 'xeroparts_theme_v1';
 
@@ -108,7 +112,34 @@ function loadData() {
       cart = [];
     }
   }
+
+  const savedWishlist = localStorage.getItem(STORAGE_WISHLIST);
+  if (savedWishlist) {
+    try {
+      wishlist = JSON.parse(savedWishlist);
+    } catch (e) {
+      wishlist = [];
+    }
+  }
 }
+
+function updateWishlistUI() {
+  const badge = document.getElementById('wishlistCountBadge');
+  const btn = document.getElementById('wishlistToggleBtn');
+  if (badge) badge.textContent = wishlist.length;
+  if (btn) btn.classList.toggle('active-wishlist', wishlistOnly);
+}
+
+window.toggleCardWishlist = function(productId) {
+  if (wishlist.includes(productId)) {
+    wishlist = wishlist.filter(id => id !== productId);
+  } else {
+    wishlist.unshift(productId);
+  }
+  localStorage.setItem(STORAGE_WISHLIST, JSON.stringify(wishlist));
+  updateWishlistUI();
+  renderProducts();
+};
 
 function saveProducts() {
   localStorage.setItem(STORAGE_PRODUCTS, JSON.stringify(products));
@@ -329,6 +360,13 @@ function setVehicleFilter(vehicle) {
 
 /* ================= RENDER CATEGORIES & BRANDS ================= */
 function renderCategories() {
+  // Search Category Select
+  if (searchCategorySelect) {
+    searchCategorySelect.innerHTML = CATEGORIES.map(c =>
+      `<option value="${c.id}" ${activeCategory === c.id ? 'selected' : ''}>${c.name}</option>`
+    ).join('');
+  }
+
   // Horizontal Nav
   categoryListUl.innerHTML = CATEGORIES.map(c => `
     <li>
@@ -350,6 +388,7 @@ function renderCategories() {
   document.querySelectorAll('.cat-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       activeCategory = btn.dataset.cat;
+      activeSubcategory = null;
       searchCategorySelect.value = activeCategory;
       renderCategories();
       renderProducts();
@@ -359,11 +398,40 @@ function renderCategories() {
   document.querySelectorAll('input[name="sideCatRadio"]').forEach(radio => {
     radio.addEventListener('change', (e) => {
       activeCategory = e.target.value;
+      activeSubcategory = null;
       searchCategorySelect.value = activeCategory;
       renderCategories();
       renderProducts();
     });
   });
+
+  renderSubcategoryBar();
+}
+
+function renderSubcategoryBar() {
+  const bar = document.getElementById('subcategoryPillsBar');
+  if (!bar) return;
+  const catObj = CATEGORIES.find(c => c.id === activeCategory);
+  if (catObj && Array.isArray(catObj.subcategories) && catObj.subcategories.length > 0) {
+    bar.style.display = 'flex';
+    bar.innerHTML = `
+      <span class="subcat-label">${catObj.name}:</span>
+      <button type="button" class="subcat-pill ${!activeSubcategory ? 'active' : ''}" data-subcat="">All</button>
+      ${catObj.subcategories.map(sub => `
+        <button type="button" class="subcat-pill ${activeSubcategory === sub ? 'active' : ''}" data-subcat="${sub}">${sub}</button>
+      `).join('')}
+    `;
+    bar.querySelectorAll('.subcat-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        activeSubcategory = pill.dataset.subcat || null;
+        renderSubcategoryBar();
+        renderProducts();
+      });
+    });
+  } else {
+    bar.style.display = 'none';
+    bar.innerHTML = '';
+  }
 }
 
 function renderBrands() {
@@ -396,8 +464,12 @@ function renderProducts() {
   const priceCheckboxes = Array.from(document.querySelectorAll('input[name="priceRange"]:checked')).map(cb => cb.value);
 
   let filtered = products.filter(p => {
-    // 1. Category Filter
+    // 0. Wishlist Only Filter
+    if (wishlistOnly && !wishlist.includes(p.id)) return false;
+
+    // 1. Category & Subcategory Filter
     if (activeCategory !== 'all' && p.category !== activeCategory) return false;
+    if (activeSubcategory && p.subcategory !== activeSubcategory) return false;
 
     // 2. Brand Filter
     if (activeBrand && p.brand !== activeBrand && p.brand !== 'All Brands') return false;
@@ -490,18 +562,26 @@ function renderProducts() {
       ? `<span class="stock-pill"><i class="fa-solid fa-check"></i> ${p.stock} in stock</span>`
       : `<span class="stock-pill" style="color: #ef4444;"><i class="fa-solid fa-xmark"></i> Out of stock</span>`;
 
+    const isSaved = wishlist.includes(p.id);
     return `
       <div class="product-card">
         <div class="product-image-wrap">
-          <img src="${p.image || fallbackImg}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src='${fallbackImg}';">
+          <a href="product.html?id=${encodeURIComponent(p.id)}" style="display:block; width:100%; height:100%;">
+            <img src="${p.image || fallbackImg}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src='${fallbackImg}';">
+          </a>
           <div class="product-badge-float">
             <span class="badge badge-orange">${p.badge || 'Verified OEM'}</span>
           </div>
+          <button type="button" class="card-wishlist-btn ${isSaved ? 'saved' : ''}" onclick="window.toggleCardWishlist('${p.id}')" title="Save to Wishlist">
+            <i class="${isSaved ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
+          </button>
           ${stockStatus}
         </div>
         <div class="product-info">
           <div class="product-oem-tag">OEM: ${p.oemNumber || 'OEM-GEN'}</div>
-          <h3 class="product-name" title="${p.name}">${p.name}</h3>
+          <a href="product.html?id=${encodeURIComponent(p.id)}" style="text-decoration:none;">
+            <h3 class="product-name" title="${p.name}">${p.name}</h3>
+          </a>
           
           <div class="compatible-cars-pill">
             <i class="fa-solid fa-car-side"></i> Fits: ${compatList}
@@ -534,6 +614,8 @@ function renderProducts() {
 
 function resetAllFilters() {
   activeCategory = 'all';
+  activeSubcategory = null;
+  wishlistOnly = false;
   activeBrand = null;
   activeVehicle = null;
   globalSearchInput.value = '';
@@ -541,6 +623,7 @@ function resetAllFilters() {
   filterInStockOnly.checked = true;
   filterGenuineOEM.checked = false;
   document.querySelectorAll('input[name="priceRange"]').forEach(cb => cb.checked = false);
+  updateWishlistUI();
   setVehicleFilter(null);
   renderCategories();
   renderBrands();
@@ -883,7 +966,16 @@ function setupEventListeners() {
     cb.addEventListener('change', renderProducts);
   });
 
-  // Cart Drawer
+  // Cart Drawer & Wishlist Toggle
+  const wishlistToggleBtn = document.getElementById('wishlistToggleBtn');
+  if (wishlistToggleBtn) {
+    wishlistToggleBtn.addEventListener('click', () => {
+      wishlistOnly = !wishlistOnly;
+      updateWishlistUI();
+      renderProducts();
+      document.getElementById('productsGrid')?.scrollIntoView({ behavior: 'smooth' });
+    });
+  }
   cartDrawerOpenBtn.addEventListener('click', openCartDrawer);
   closeCartDrawerBtn.addEventListener('click', closeCartDrawer);
   cartDrawerOverlay.addEventListener('click', closeCartDrawer);
@@ -980,7 +1072,16 @@ function init() {
   renderBrands();
   renderProducts();
   updateCartUI();
+  updateWishlistUI();
   setupEventListeners();
+
+  // Deep-link actions from product.html
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('checkout') === '1') {
+    openCheckoutModal();
+  } else if (params.get('openCart') === '1') {
+    openCartDrawer();
+  }
 }
 
 window.addEventListener('DOMContentLoaded', init);

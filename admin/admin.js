@@ -3,7 +3,7 @@
    Private & Password Protected Admin System
    ========================================================================== */
 
-import { INITIAL_PRODUCTS, INITIAL_BRANDS } from '../js/data.js';
+import { INITIAL_PRODUCTS, INITIAL_BRANDS, CATEGORIES } from '../js/data.js';
 
 // Default Master Password Hash for "XeroParts@2026"
 const DEFAULT_PASS_HASH = "d440aad52ddbc6d945490f2bdfb39dcc72e66f6fdd78dc9ea1ae9297bfa506ba";
@@ -553,16 +553,7 @@ function generateDataJsContent() {
 
 export const INITIAL_BRANDS = ${JSON.stringify(INITIAL_BRANDS, null, 2)};
 
-export const CATEGORIES = [
-  { id: 'all', name: 'All Parts', icon: 'fa-cubes' },
-  { id: 'engine', name: 'Engine & Transmission', icon: 'fa-gears' },
-  { id: 'brakes', name: 'Braking System', icon: 'fa-compact-disc' },
-  { id: 'suspension', name: 'Suspension & Steering', icon: 'fa-car-burst' },
-  { id: 'electrical', name: 'Electrical & Lighting', icon: 'fa-bolt' },
-  { id: 'filters', name: 'Filters, Oils & Fluids', icon: 'fa-oil-can' },
-  { id: 'body', name: 'Body, Mirrors & Lights', icon: 'fa-car-side' },
-  { id: 'ac', name: 'Cooling & AC System', icon: 'fa-snowflake' }
-];
+export const CATEGORIES = ${JSON.stringify(CATEGORIES, null, 2)};
 
 export const VEHICLE_REGISTRY = {
   'MH12DE4567': { brand: 'Tata Motors', model: 'Nexon 1.2L Revotron', year: 2022, fuel: 'Petrol', engine: '1199 cc', variant: 'XZ+ (O)' },
@@ -674,7 +665,19 @@ function renderAll() {
   renderPages();
 }
 
+function populateAdminCategorySelects() {
+  const filterSel = document.getElementById('filterCategoryAdmin');
+  const prodSel = document.getElementById('prodCategory');
+  if (filterSel) {
+    filterSel.innerHTML = CATEGORIES.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+  }
+  if (prodSel) {
+    prodSel.innerHTML = CATEGORIES.filter(c => c.id !== 'all').map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+  }
+}
+
 function init() {
+  populateAdminCategorySelects();
   loginForm.addEventListener('submit', handleLogin);
   logoutBtn.addEventListener('click', handleLogout);
 

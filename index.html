@@ -48,13 +48,6 @@
         <div class="search-wrapper">
           <select id="searchCategorySelect" class="search-category-select">
             <option value="all">All Categories</option>
-            <option value="engine">Engine</option>
-            <option value="brakes">Brakes</option>
-            <option value="suspension">Suspension</option>
-            <option value="electrical">Electrical</option>
-            <option value="filters">Filters & Oil</option>
-            <option value="body">Body Parts</option>
-            <option value="ac">Cooling & AC</option>
           </select>
           <input type="text" id="globalSearchInput" class="search-input" placeholder="Search by Part Name, OEM Number, or Car Model (e.g. Swift Brake Pad)...">
           <button id="searchSubmitBtn" class="search-btn" title="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
@@ -117,6 +110,13 @@
             </div>
           </div>
         </div>
+
+        <!-- Wishlist Filter Button -->
+        <button id="wishlistToggleBtn" class="action-btn" type="button" title="Saved Wishlist Parts">
+          <i class="fa-regular fa-heart" style="color: #ef4444;"></i>
+          <span id="wishlistBtnLabel">Wishlist</span>
+          <span id="wishlistCountBadge" class="cart-badge" style="background: #ef4444;">0</span>
+        </button>
 
         <!-- Cart Button -->
         <button id="cartDrawerOpenBtn" class="action-btn">
@@ -353,6 +353,9 @@
             </div>
           </div>
 
+          <!-- Subcategory / Vehicle Category Quick-Jump Bar -->
+          <div id="subcategoryPillsBar" class="subcategory-pills-bar" style="display: none;"></div>
+
           <!-- Product Cards Grid -->
           <div id="productsGrid" class="products-grid">
             <!-- Dynamically populated products -->
@@ -361,6 +364,58 @@
 
       </div>
     </main>
+
+    <!-- GARAGE & WORKSHOP + TRUST GUARANTEE SECTION -->
+    <section class="garage-trust-section">
+      <div class="container">
+        <div class="garage-banner-card">
+          <div class="garage-banner-text">
+            <span class="badge badge-orange"><i class="fa-solid fa-wrench"></i> For Garages, Mechanics &amp; Workshops</span>
+            <h2>Running a Car Workshop or Service Centre?</h2>
+            <p>Get priority wholesale pricing, GST tax invoices, bulk part sourcing, and express 48–72 hour Pan-India delivery directly to your garage bay.</p>
+          </div>
+          <div class="garage-banner-actions">
+            <a href="https://wa.me/919711120134?text=Hello%20XeroParts%2C%20I%20am%20a%20garage%2Fworkshop%20owner%20interested%20in%20bulk%20spare%20parts%20pricing." target="_blank" class="plate-search-btn" style="text-decoration: none;">
+              <i class="fa-brands fa-whatsapp"></i> Connect on WhatsApp (+91 97111 20134)
+            </a>
+            <a href="page.html?slug=garage-network" class="action-btn" style="justify-content: center;">
+              <i class="fa-solid fa-shield-halved"></i> View Partner Garage Network
+            </a>
+          </div>
+        </div>
+
+        <div class="trust-highlights-grid">
+          <div class="trust-highlight-box">
+            <i class="fa-solid fa-certificate"></i>
+            <div>
+              <h4>100% Genuine OEM &amp; OES</h4>
+              <p>Verified manufacturer parts with warranty coverage.</p>
+            </div>
+          </div>
+          <div class="trust-highlight-box">
+            <i class="fa-solid fa-rotate-left"></i>
+            <div>
+              <h4>10-Day Easy Replacement</h4>
+              <p>Hassle-free returns on fitment or transit issues.</p>
+            </div>
+          </div>
+          <div class="trust-highlight-box">
+            <i class="fa-solid fa-truck-fast"></i>
+            <div>
+              <h4>Pan-India Express Shipping</h4>
+              <p>Fast dispatch across metro &amp; tier-2/3 cities.</p>
+            </div>
+          </div>
+          <div class="trust-highlight-box">
+            <i class="fa-solid fa-lock"></i>
+            <div>
+              <h4>Safe UPI, Card &amp; COD</h4>
+              <p>Transparent GST billing with zero hidden charges.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 
 
